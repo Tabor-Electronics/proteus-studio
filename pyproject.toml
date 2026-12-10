@@ -1,0 +1,30 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "proteus-studio"
+version = "0.1.0"
+description = "Open Python replacement for the Tabor Wave Design Studio GUI (Proteus AWG)"
+requires-python = ">=3.10"
+dependencies = ["numpy"]
+
+[project.optional-dependencies]
+dll = ["pythonnet>=3.0"]      # TEPAdmin.dll transport (Windows)
+lan = ["pyvisa", "pyvisa-py"] # LAN socket transport
+gui = ["PySide6", "pyqtgraph"]
+ai = ["anthropic", "google-genai"]   # in-app AI assistant: Claude or Gemini
+dev = ["pytest", "ruff"]
+
+[project.scripts]
+proteus-studio = "proteus_studio.gui.app:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+"proteus_studio.commands" = ["*.json"]
+"proteus_studio.gui" = ["assets/*.png"]
+
+[tool.ruff]
+line-length = 100

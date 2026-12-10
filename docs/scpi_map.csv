@@ -1,0 +1,990 @@
+key,scpi,kind,gui_area,used_directly_by_gui
+CHANNEL_OFFSET,:INST:COUP:OFFS,set (needs value),Channel / Output,no
+CHANNEL_OFFSET_QUERY,:INST:COUP:OFFS?,query,Channel / Output,no
+CHANNEL_SKEW,:INST:COUP:SKEW,set (needs value),Channel / Output,yes
+CHANNEL_SKEW_QUERY,:INST:COUP:SKEW?,query,Channel / Output,no
+CHANNEL_SKEW_QUERY_DEFAULT_QUERY,:INST:COUP:SKEW DEF?,query,Channel / Output,yes
+CHANNEL_SKEW_QUERY_MAXIMUM_QUERY,:INST:COUP:SKEW MAX?,query,Channel / Output,yes
+CHANNEL_SKEW_QUERY_MINIMUM_QUERY,:INST:COUP:SKEW MIN?,query,Channel / Output,yes
+CHANNEL_SKEW_RANGE_QUERY,:INST:COUP:SKEW RANG?,query,Channel / Output,no
+CW_QUERY,:MOD:CARR:FUNC?,query,Channel / Output,no
+CW_SINE,:MOD:CARR:FUNC SIN,action / fixed setting,Channel / Output,no
+CW_SQUARE,:MOD:CARR:FUNC SQU,action / fixed setting,Channel / Output,no
+CW_TRIANGLE,:MOD:CARR:FUNC TRI,action / fixed setting,Channel / Output,no
+DAC_CHANNEL_OFFSET,:INST:CHAN:OFFS,set (needs value),Channel / Output,yes
+DAC_CHANNEL_OFFSET_DEFAULT_QUERY,:INST:CHAN:OFFS DEF?,query,Channel / Output,yes
+DAC_CHANNEL_OFFSET_MAXIMUM_QUERY,:INST:CHAN:OFFS MAX?,query,Channel / Output,yes
+DAC_CHANNEL_OFFSET_MINIMUM_QUERY,:INST:CHAN:OFFS MIN?,query,Channel / Output,yes
+DAC_CHANNEL_OFFSET_QUERY,:INST:CHAN:OFFS?,query,Channel / Output,no
+DAC_CHANNEL_OFFSET_RANGE_QUERY,:INST:CHAN:OFFS RANG?,query,Channel / Output,no
+INSTRUMENT_ACTIVE,:INST:ACT,set (needs value),Channel / Output,no
+INSTRUMENT_ACTIVE_QUERY,:INST:ACT?,query,Channel / Output,no
+INSTRUMENT_SELECT,:INST:SEL,set (needs value),Channel / Output,yes
+INSTRUMENT_SELECT_QUERY,:INST:SEL?,query,Channel / Output,no
+LEVEL_2,:PATT:LEV 2,action / fixed setting,Channel / Output,no
+LEVEL_3,:PATT:LEV 3,action / fixed setting,Channel / Output,no
+LEVEL_4,:PATT:LEV 4,action / fixed setting,Channel / Output,no
+LEVEL_5,:PATT:LEV 5,action / fixed setting,Channel / Output,no
+OFFSET,:VOLT:OFFS,set (needs value),Channel / Output,yes
+OFFSET_QUERY,:VOLT:OFFS?,query,Channel / Output,no
+OUTPUT_AC,:OUTP:COUP AC,action / fixed setting,Channel / Output,no
+OUTPUT_DC,:OUTP:COUP DC,action / fixed setting,Channel / Output,no
+OUTPUT_HV,:OUTP:COUP HV,action / fixed setting,Channel / Output,no
+OUTPUT_QUERY,:OUTP:COUP?,query,Channel / Output,no
+OUTP_OFF,:OUTP OFF,action / fixed setting,Channel / Output,yes
+OUTP_ON,:OUTP ON,action / fixed setting,Channel / Output,yes
+OUTP_QUERY,:OUTP?,query,Channel / Output,no
+SELECT_SEGMENT,:TRAC:SEL,set (needs value),Channel / Output,yes
+SELECT_SEQUENCE,:SEQ:SEL,set (needs value),Channel / Output,no
+SELECT_SEQUENCE_QUERY,:SEQ:SEL?,query,Channel / Output,no
+VOLTAGE_AMPLITUDE_DEFAULT_QUERY,:VOLT DEF?,query,Channel / Output,yes
+VOLTAGE_AMPLITUDE_MAXIMUM_QUERY,:VOLT MAX?,query,Channel / Output,yes
+VOLTAGE_AMPLITUDE_MINIMUM_QUERY,:VOLT MIN?,query,Channel / Output,yes
+VOLTAGE_AMPLITUDE_RANGE_QUERY,:VOLT RANG?,query,Channel / Output,no
+VOLTAGE_OFFSET_DEFAULT_QUERY,:VOLT:OFFS DEF?,query,Channel / Output,yes
+VOLTAGE_OFFSET_MAXIMUM_QUERY,:VOLT:OFFS MAX?,query,Channel / Output,yes
+VOLTAGE_OFFSET_MINIMUM_QUERY,:VOLT:OFFS MIN?,query,Channel / Output,yes
+VOLTAGE_OFFSET_RANGE_QUERY,:VOLT:OFFS RANG?,query,Channel / Output,no
+ADV_SEQUENCE_ADVANCE_MODE_AUTO,:ASEQ:ADV AUTO,action / fixed setting,Composer / Adv. sequence (SE/WX),no
+ADV_SEQUENCE_ADVANCE_MODE_ONCE,:ASEQ:ADV ONCE,action / fixed setting,Composer / Adv. sequence (SE/WX),no
+ADV_SEQUENCE_ADVANCE_MODE_QUERY,:ASEQ:ADV?,query,Composer / Adv. sequence (SE/WX),no
+ADV_SEQUENCE_ADVANCE_MODE_STEP,:ASEQ:ADV STEP,action / fixed setting,Composer / Adv. sequence (SE/WX),no
+ADV_SEQUENCE_DATA,:ASEQ:DATA#,set (needs value),Composer / Adv. sequence (SE/WX),no
+ADV_SEQUENCE_ONCE_COUNT,:ASEQ:ONC:COUNT,set (needs value),Composer / Adv. sequence (SE/WX),yes
+ADV_SEQUENCE_ONCE_COUNT_QUERY,:ASEQ:ONC:COUNT?,query,Composer / Adv. sequence (SE/WX),no
+ADV_SEQUENCE_SYNC_LOCK,:ASEQ:SYNC:LOCK,set (needs value),Composer / Adv. sequence (SE/WX),yes
+ADV_SEQUENCE_SYNC_LOCK_QUERY,:ASEQ:SYNC:LOCK?,query,Composer / Adv. sequence (SE/WX),no
+DEFINE_SEGMENT,:TRAC:DEF,set (needs value),Composer / Segments,yes
+DEFINE_SEGMENT_LENGTH_QUERY,:TRAC:DEF:LENG?,query,Composer / Segments,no
+DEFINE_SEGMENT_QUERY,:TRAC:DEF?,query,Composer / Segments,yes
+DEFINE_SEGMENT_TYPE_QUERY,:TRAC:DEF:TYPE?,query,Composer / Segments,no
+DEFINE_SUB_SEGMENT,:TRAC:DEF:SUBS,set (needs value),Composer / Segments,no
+DEFINE_VIRTUAL_SEGMENT,:TRAC:DEF:VIRT,set (needs value),Composer / Segments,no
+DELETE_ADV_SEQUENCE_ROW,:ASEQ:DEL:STEP,set (needs value),Composer / Segments,no
+DELETE_ADV_SEQUENCE_TABLE,:ASEQ:DEL,set (needs value),Composer / Segments,no
+DELETE_ALL_SEGMENTS,:TRAC:DEL:ALL,action / fixed setting,Composer / Segments,no
+DELETE_ALL_SEQUENCE_TABLES,:SEQ:DEL:ALL,action / fixed setting,Composer / Segments,no
+DELETE_ONE_SEGMENT,:TRAC:DEL,set (needs value),Composer / Segments,no
+DELETE_SEQUENCE_ROW,:SEQ:DEL:STEP,set (needs value),Composer / Segments,no
+DELETE_SEQUENCE_TABLE,:SEQ:DEL,set (needs value),Composer / Segments,no
+SEGMENT_DATA,:TRAC:DATA#,set (needs value),Composer / Segments,yes
+SEGMENT_DATA_ARRAY,:TRAC:SEGM,set (needs value),Composer / Segments,no
+SEGMENT_DATA_FORMAT_QUERY,:TRAC:FORM?,query,Composer / Segments,no
+SEGMENT_DATA_FORMAT_U16,:TRAC:FORM U16,action / fixed setting,Composer / Segments,no
+SEGMENT_DATA_FORMAT_U8,:TRAC:FORM U8,action / fixed setting,Composer / Segments,no
+SEGMENT_DEFRAGMENT,:TRAC:DEFR,set (needs value),Composer / Segments,no
+SEGMENT_FILE_DESTINATION_MEMORY,:TRAC:FILE:DEST MEM,action / fixed setting,Composer / Segments,no
+SEGMENT_FILE_DESTINATION_QUERY,:TRAC:FILE:DEST?,query,Composer / Segments,no
+SEGMENT_FILE_DESTINATION_SEGMENT,:TRAC:FILE:DEST SEGM,action / fixed setting,Composer / Segments,no
+SEGMENT_FILE_LOAD,:TRAC:FILE:LOAD,set (needs value),Composer / Segments,yes
+SEGMENT_FILE_OFFSET,:TRAC:FILE:OFFS,set (needs value),Composer / Segments,no
+SEGMENT_FILE_PATH,:TRAC:FILE,set (needs value),Composer / Segments,yes
+SEGMENT_FILE_STORE,:TRAC:FILE:STOR,set (needs value),Composer / Segments,no
+SEGMENT_FRAGMENTATION_LEVEL_QUERY,:TRAC:FRAG?,query,Composer / Segments,no
+SEGMENT_FREE_QUERY,:TRAC:FREE?,query,Composer / Segments,no
+SEGMENT_MANIPULATING,:TRAC:SMAN,set (needs value),Composer / Segments,no
+SEGMENT_MEMORY,:TRAC:MEM,set (needs value),Composer / Segments,no
+SEGMENT_SELECTED_TO_PLAY_BACK,:FUNC:MODE:SEGM,set (needs value),Composer / Segments,yes
+SEGMENT_SELECTED_TO_PLAY_BACK_DEFAULT_QUERY,:FUNC:MODE:SEGM DEF?,query,Composer / Segments,no
+SEGMENT_SELECTED_TO_PLAY_BACK_MAXIMUM_QUERY,:FUNC:MODE:SEGM MAX?,query,Composer / Segments,no
+SEGMENT_SELECTED_TO_PLAY_BACK_MINIMUM_QUERY,:FUNC:MODE:SEGM MIN?,query,Composer / Segments,no
+SEGMENT_SELECTED_TO_PLAY_BACK_QUERY,:FUNC:MODE:SEGM?,query,Composer / Segments,no
+SEGMENT_SELECTED_TO_PLAY_BACK_RANGE_QUERY,:FUNC:MODE:SEGM RANG?,query,Composer / Segments,no
+SEGMENT_STREAMING_MODE_DYNAMIC,:TRAC:STR:MODE DYN,action / fixed setting,Composer / Segments,no
+SEGMENT_STREAMING_MODE_FILE,:TRAC:STR:MODE FILE,action / fixed setting,Composer / Segments,no
+SEGMENT_STREAMING_MODE_QUERY,:TRAC:STR:MODE?,query,Composer / Segments,no
+SEGMENT_STREAMING_STATE_OFF,:TRAC:STR:STAT OFF,action / fixed setting,Composer / Segments,no
+SEGMENT_STREAMING_STATE_ON,:TRAC:STR:STAT ON,action / fixed setting,Composer / Segments,no
+SEGMENT_STREAMING_STATE_QUERY,:TRAC:STR:STAT?,query,Composer / Segments,no
+SEGMENT_ZERO,:TRAC:ZERO,set (needs value),Composer / Segments,no
+SEGMENT_ZERO_ALL,:TRAC:ZERO:ALL,action / fixed setting,Composer / Segments,no
+SEQUENCE_ADVANCE_MODE_AUTO,:SEQ:ADV AUTO,action / fixed setting,Composer / Sequence (SE/WX),no
+SEQUENCE_ADVANCE_MODE_ONCE,:SEQ:ADV ONCE,action / fixed setting,Composer / Sequence (SE/WX),no
+SEQUENCE_ADVANCE_MODE_QUERY,:SEQ:ADV?,query,Composer / Sequence (SE/WX),no
+SEQUENCE_ADVANCE_MODE_STEP,:SEQ:ADV STEP,action / fixed setting,Composer / Sequence (SE/WX),no
+SEQUENCE_DATA,:SEQ:DATA#,set (needs value),Composer / Sequence (SE/WX),no
+SEQUENCE_DEFINE,:SEQ:DEF,set (needs value),Composer / Sequence (SE/WX),no
+SEQUENCE_DEFINE_QUERY,:SEQ:DEF?,query,Composer / Sequence (SE/WX),no
+SEQUENCE_JUMP_SOURCE_BUS,:SEQ:JUMP BUS,action / fixed setting,Composer / Sequence (SE/WX),no
+SEQUENCE_JUMP_SOURCE_EVENT,:SEQ:JUMP EVEN,action / fixed setting,Composer / Sequence (SE/WX),no
+SEQUENCE_JUMP_SOURCE_QUERY,:SEQ:JUMP?,query,Composer / Sequence (SE/WX),no
+SEQUENCE_MODE,:FUNC:MODE SEQ,action / fixed setting,Composer / Sequence (SE/WX),no
+SEQUENCE_ONCE_COUNT,:SEQ:ONC:COUNT,set (needs value),Composer / Sequence (SE/WX),yes
+SEQUENCE_ONCE_COUNT_QUERY,:SEQ:ONC:COUNT?,query,Composer / Sequence (SE/WX),no
+SEQUENCE_SOURCE_BUS,:SEQ:SEL:SOUR BUS,action / fixed setting,Composer / Sequence (SE/WX),no
+SEQUENCE_SOURCE_EXTERNAL,:SEQ:SEL:SOUR EXT,action / fixed setting,Composer / Sequence (SE/WX),no
+SEQUENCE_SOURCE_QUERY,:SEQ:SEL:SOUR?,query,Composer / Sequence (SE/WX),no
+SEQUENCE_SYNC_LOCK,:SEQ:SYNC:LOCK,set (needs value),Composer / Sequence (SE/WX),yes
+SEQUENCE_SYNC_LOCK_QUERY,:SEQ:SYNC:LOCK?,query,Composer / Sequence (SE/WX),no
+SEQUENCE_TIMING_COHERENT,:SEQ:SEL:TIM COH,action / fixed setting,Composer / Sequence (SE/WX),no
+SEQUENCE_TIMING_IMMEDIATE,:SEQ:SEL:TIM IMM,action / fixed setting,Composer / Sequence (SE/WX),no
+SEQUENCE_TIMING_QUERY,:SEQ:SEL:TIM?,query,Composer / Sequence (SE/WX),no
+TASK_COMPOSER_ABORT_ANY,:TASK:COMP:ABOR ANY,action / fixed setting,Composer / Task table,no
+TASK_COMPOSER_ABORT_CPU,:TASK:COMP:ABOR CPU,action / fixed setting,Composer / Task table,no
+TASK_COMPOSER_ABORT_FBTRG,:TASK:COMP:ABOR FBTR,action / fixed setting,Composer / Task table,no
+TASK_COMPOSER_ABORT_INTERNAL,:TASK:COMP:ABOR INT,action / fixed setting,Composer / Task table,no
+TASK_COMPOSER_ABORT_NONE,:TASK:COMP:ABOR NONE,action / fixed setting,Composer / Task table,no
+TASK_COMPOSER_ABORT_QUERY,:TASK:COMP:ABOR?,query,Composer / Task table,no
+TASK_COMPOSER_ABORT_TRIG1,:TASK:COMP:ABOR TRG1,action / fixed setting,Composer / Task table,no
+TASK_COMPOSER_ABORT_TRIG2,:TASK:COMP:ABOR TRG2,action / fixed setting,Composer / Task table,no
+TASK_COMPOSER_DELAY,:TASK:COMP:DEL,set (needs value),Composer / Task table,no
+TASK_COMPOSER_DELAY_DEFAULT_QUERY,:TASK:COMP:DEL DEF?,query,Composer / Task table,no
+TASK_COMPOSER_DELAY_MAXIMUM_QUERY,:TASK:COMP:DEL MAX?,query,Composer / Task table,no
+TASK_COMPOSER_DELAY_MINIMUM_QUERY,:TASK:COMP:DEL MIN?,query,Composer / Task table,no
+TASK_COMPOSER_DELAY_QUERY,:TASK:COMP:DEL?,query,Composer / Task table,no
+TASK_COMPOSER_DELAY_RANGE_QUERY,:TASK:COMP:DEL RANG?,query,Composer / Task table,no
+TASK_COMPOSER_DESTINATION_DIGITIZER_SIGNAL,:TASK:COMP:DEST DSIG,action / fixed setting,Composer / Task table,no
+TASK_COMPOSER_DESTINATION_FBTRG,:TASK:COMP:DEST FBTR,action / fixed setting,Composer / Task table,no
+TASK_COMPOSER_DESTINATION_NEXT,:TASK:COMP:DEST NEXT,action / fixed setting,Composer / Task table,no
+TASK_COMPOSER_DESTINATION_NTSEL,:TASK:COMP:DEST NTS,action / fixed setting,Composer / Task table,no
+TASK_COMPOSER_DESTINATION_QUERY,:TASK:COMP:DEST?,query,Composer / Task table,no
+TASK_COMPOSER_DESTINATION_SCEN,:TASK:COMP:DEST SCEN,action / fixed setting,Composer / Task table,no
+TASK_COMPOSER_DESTINATION_TRG,:TASK:COMP:DEST TRG,action / fixed setting,Composer / Task table,no
+TASK_COMPOSER_DIGITIZER_TRIGGER_OFF,:TASK:COMP:DTR OFF,action / fixed setting,Composer / Task table,no
+TASK_COMPOSER_DIGITIZER_TRIGGER_ON,:TASK:COMP:DTR ON,action / fixed setting,Composer / Task table,no
+TASK_COMPOSER_DIGITIZER_TRIGGER_QUERY,:TASK:COMP:DTR?,query,Composer / Task table,no
+TASK_COMPOSER_ENABLE_ANY,:TASK:COMP:ENAB ANY,action / fixed setting,Composer / Task table,no
+TASK_COMPOSER_ENABLE_CPU,:TASK:COMP:ENAB CPU,action / fixed setting,Composer / Task table,no
+TASK_COMPOSER_ENABLE_FBTRG,:TASK:COMP:ENAB FBTR,action / fixed setting,Composer / Task table,no
+TASK_COMPOSER_ENABLE_INTERNAL,:TASK:COMP:ENAB INT,action / fixed setting,Composer / Task table,no
+TASK_COMPOSER_ENABLE_NONE,:TASK:COMP:ENAB NONE,action / fixed setting,Composer / Task table,no
+TASK_COMPOSER_ENABLE_QUERY,:TASK:COMP:ENAB?,query,Composer / Task table,no
+TASK_COMPOSER_ENABLE_TRIG1,:TASK:COMP:ENAB TRG1,action / fixed setting,Composer / Task table,no
+TASK_COMPOSER_ENABLE_TRIG2,:TASK:COMP:ENAB TRG2,action / fixed setting,Composer / Task table,no
+TASK_COMPOSER_IDLE_CURRENT,:TASK:COMP:IDLE CURR,action / fixed setting,Composer / Task table,no
+TASK_COMPOSER_IDLE_DC,:TASK:COMP:IDLE DC,action / fixed setting,Composer / Task table,no
+TASK_COMPOSER_IDLE_FIRST,:TASK:COMP:IDLE FIRS,action / fixed setting,Composer / Task table,no
+TASK_COMPOSER_IDLE_LEVEL,:TASK:COMP:IDLE:LEV,set (needs value),Composer / Task table,no
+TASK_COMPOSER_IDLE_LEVEL_QUERY,:TASK:COMP:IDLE:LEV?,query,Composer / Task table,no
+TASK_COMPOSER_IDLE_QUERY,:TASK:COMP:IDLE?,query,Composer / Task table,no
+TASK_COMPOSER_JUMP_EVENTUALLY,:TASK:COMP:JUMP EVEN,action / fixed setting,Composer / Task table,no
+TASK_COMPOSER_JUMP_IMMEDIATE,:TASK:COMP:JUMP IMM,action / fixed setting,Composer / Task table,no
+TASK_COMPOSER_JUMP_QUERY,:TASK:COMP:JUMP?,query,Composer / Task table,no
+TASK_COMPOSER_KEEP_OFF,:TASK:COMP:KEEP OFF,action / fixed setting,Composer / Task table,no
+TASK_COMPOSER_KEEP_ON,:TASK:COMP:KEEP ON,action / fixed setting,Composer / Task table,no
+TASK_COMPOSER_KEEP_QUERY,:TASK:COMP:KEEP?,query,Composer / Task table,no
+TASK_COMPOSER_LENGTH,:TASK:COMP:LENG,set (needs value),Composer / Task table,no
+TASK_COMPOSER_LENGTH_QUERY,:TASK:COMP:LENG?,query,Composer / Task table,no
+TASK_COMPOSER_LOOPS,:TASK:COMP:LOOP,set (needs value),Composer / Task table,no
+TASK_COMPOSER_LOOPS_DEFAULT_QUERY,:TASK:COMP:LOOP DEF?,query,Composer / Task table,no
+TASK_COMPOSER_LOOPS_MAXIMUM_QUERY,:TASK:COMP:LOOP MAX?,query,Composer / Task table,no
+TASK_COMPOSER_LOOPS_MINIMUM_QUERY,:TASK:COMP:LOOP MIN?,query,Composer / Task table,no
+TASK_COMPOSER_LOOPS_QUERY,:TASK:COMP:LOOP?,query,Composer / Task table,no
+TASK_COMPOSER_LOOPS_RANGE_QUERY,:TASK:COMP:LOOP RANG?,query,Composer / Task table,no
+TASK_COMPOSER_NEXT1,:TASK:COMP:NEXT1,set (needs value),Composer / Task table,no
+TASK_COMPOSER_NEXT1_QUERY,:TASK:COMP:NEXT1?,query,Composer / Task table,no
+TASK_COMPOSER_NEXT2,:TASK:COMP:NEXT2,set (needs value),Composer / Task table,no
+TASK_COMPOSER_NEXT2_QUERY,:TASK:COMP:NEXT2?,query,Composer / Task table,no
+TASK_COMPOSER_READ,:TASK:COMP:READ,set (needs value),Composer / Task table,no
+TASK_COMPOSER_SEGMENT,:TASK:COMP:SEGM,set (needs value),Composer / Task table,no
+TASK_COMPOSER_SEGMENT_QUERY,:TASK:COMP:SEGM?,query,Composer / Task table,no
+TASK_COMPOSER_SELECT,:TASK:COMP:SEL,set (needs value),Composer / Task table,no
+TASK_COMPOSER_SELECT_DEFAULT_QUERY,:TASK:COMP:SEL DEF?,query,Composer / Task table,no
+TASK_COMPOSER_SELECT_MAXIMUM_QUERY,:TASK:COMP:SEL MAX?,query,Composer / Task table,no
+TASK_COMPOSER_SELECT_MINIMUM_QUERY,:TASK:COMP:SEL MIN?,query,Composer / Task table,no
+TASK_COMPOSER_SELECT_QUERY,:TASK:COMP:SEL?,query,Composer / Task table,no
+TASK_COMPOSER_SELECT_RANGE_QUERY,:TASK:COMP:SEL RANG?,query,Composer / Task table,no
+TASK_COMPOSER_SEQUENCE,:TASK:COMP:SEQ,set (needs value),Composer / Task table,no
+TASK_COMPOSER_SEQUENCE_DEFAULT_QUERY,:TASK:COMP:SEQ DEF?,query,Composer / Task table,no
+TASK_COMPOSER_SEQUENCE_MAXIMUM_QUERY,:TASK:COMP:SEQ MAX?,query,Composer / Task table,no
+TASK_COMPOSER_SEQUENCE_MINIMUM_QUERY,:TASK:COMP:SEQ MIN?,query,Composer / Task table,no
+TASK_COMPOSER_SEQUENCE_QUERY,:TASK:COMP:SEQ?,query,Composer / Task table,no
+TASK_COMPOSER_SEQUENCE_RANGE_QUERY,:TASK:COMP:SEQ RANG?,query,Composer / Task table,no
+TASK_COMPOSER_TYPE_ENDSEQUENCE,:TASK:COMP:TYPE END,action / fixed setting,Composer / Task table,no
+TASK_COMPOSER_TYPE_INSIDESEQUENCE,:TASK:COMP:TYPE SEQ,action / fixed setting,Composer / Task table,no
+TASK_COMPOSER_TYPE_QUERY,:TASK:COMP:TYPE?,query,Composer / Task table,no
+TASK_COMPOSER_TYPE_SINGLE,:TASK:COMP:TYPE SING,action / fixed setting,Composer / Task table,no
+TASK_COMPOSER_TYPE_STARTSEQUENCE,:TASK:COMP:TYPE STAR,action / fixed setting,Composer / Task table,no
+TASK_COMPOSER_WRITE,:TASK:COMP:WRIT,set (needs value),Composer / Task table,no
+TASK_DATA,:TASK:DATA,set (needs value),Composer / Task table,yes
+TASK_FILE_LOAD,:TASK:FILE:LOAD,set (needs value),Composer / Task table,no
+TASK_FILE_OFFSET,:TASK:FILE:OFFS,set (needs value),Composer / Task table,no
+TASK_FILE_PATH,:TASK:FILE,set (needs value),Composer / Task table,no
+TASK_FILE_STORE,:TASK:FILE:STOR,set (needs value),Composer / Task table,no
+TASK_MODE,:FUNC:MODE TASK,action / fixed setting,Composer / Task table,yes
+TASK_SELECTED_TO_PLAY_BACK,:FUNC:MODE:TASK,set (needs value),Composer / Task table,no
+TASK_SELECTED_TO_PLAY_BACK_DEFAULT_QUERY,:FUNC:MODE:TASK DEF?,query,Composer / Task table,no
+TASK_SELECTED_TO_PLAY_BACK_MAXIMUM_QUERY,:FUNC:MODE:TASK MAX?,query,Composer / Task table,no
+TASK_SELECTED_TO_PLAY_BACK_MINIMUM_QUERY,:FUNC:MODE:TASK MIN?,query,Composer / Task table,no
+TASK_SELECTED_TO_PLAY_BACK_QUERY,:FUNC:MODE:TASK?,query,Composer / Task table,no
+TASK_SELECTED_TO_PLAY_BACK_RANGE_QUERY,:FUNC:MODE:TASK RANG?,query,Composer / Task table,no
+TASK_ZERO,:TASK:ZERO,set (needs value),Composer / Task table,no
+TASK_ZERO_ALL,:TASK:ZERO:ALL,action / fixed setting,Composer / Task table,no
+XINS_MODE_MASTER,:XINS:MODE MAST,action / fixed setting,Control / Cross-instrument,no
+XINS_MODE_MSLAVE,:XINS:MODE MSL,action / fixed setting,Control / Cross-instrument,no
+XINS_MODE_QUERY,:XINS:MODE?,query,Control / Cross-instrument,no
+XINS_MODE_SLAVE,:XINS:MODE SLAVE,action / fixed setting,Control / Cross-instrument,no
+XINS_OFFSET,:XINS:OFFS,set (needs value),Control / Cross-instrument,no
+XINS_OFFSET_DEFAULT_QUERY,:XINS:SYNC:OFFS DEF?,query,Control / Cross-instrument,no
+XINS_OFFSET_MAXIMUM_QUERY,:XINS:SYNC:OFFS MAX?,query,Control / Cross-instrument,no
+XINS_OFFSET_MINIMUM_QUERY,:XINS:SYNC:OFFS MIN?,query,Control / Cross-instrument,no
+XINS_OFFSET_QUERY,:XINS:OFFS?,query,Control / Cross-instrument,no
+XINS_OFFSET_RANGE_QUERY,:XINS:SYNC:OFFS RANG?,query,Control / Cross-instrument,no
+XINS_SKEW,:XINS:SKEW,set (needs value),Control / Cross-instrument,no
+XINS_SKEW_DEFAULT_QUERY,:XINS:SYNC:SKEW DEF?,query,Control / Cross-instrument,no
+XINS_SKEW_MAXIMUM_QUERY,:XINS:SYNC:SKEW MAX?,query,Control / Cross-instrument,no
+XINS_SKEW_MINIMUM_QUERY,:XINS:SYNC:SKEW MIN?,query,Control / Cross-instrument,no
+XINS_SKEW_QUERY,:XINS:SKEW?,query,Control / Cross-instrument,no
+XINS_SKEW_RANGE_QUERY,:XINS:SYNC:SKEW RANG?,query,Control / Cross-instrument,no
+XINS_STATE_OFF,:XINS:STAT OFF,action / fixed setting,Control / Cross-instrument,no
+XINS_STATE_ON,:XINS:STAT ON,action / fixed setting,Control / Cross-instrument,no
+XINS_STATE_QUERY,:XINS:STAT?,query,Control / Cross-instrument,no
+XINS_TYPE_BOTH,:XINS:SYNC:TYPE BOTH,action / fixed setting,Control / Cross-instrument,no
+XINS_TYPE_CLOCK,:XINS:SYNC:TYPE CLK,action / fixed setting,Control / Cross-instrument,no
+XINS_TYPE_QUERY,:XINS:SYNC:TYPE?,query,Control / Cross-instrument,no
+XINS_TYPE_TRIGGER,:XINS:SYNC:TYPE TRIG,action / fixed setting,Control / Cross-instrument,no
+IQ_MODULATION_HALF,:IQM HALF,action / fixed setting,Control / NCO-IQ,no
+IQ_MODULATION_NONE,:IQM NONE,action / fixed setting,Control / NCO-IQ,no
+IQ_MODULATION_ONE,:IQM ONE,action / fixed setting,Control / NCO-IQ,no
+IQ_MODULATION_QUERY,:IQM?,query,Control / NCO-IQ,no
+IQ_MODULATION_TWO,:IQM TWO,action / fixed setting,Control / NCO-IQ,no
+MODE_DIRECT,:MODE DIR,action / fixed setting,Control / NCO-IQ,yes
+MODE_IQMODE,:MODE DUC,action / fixed setting,Control / NCO-IQ,yes
+MODE_NCOMODE,:MODE NCO,action / fixed setting,Control / NCO-IQ,yes
+MODE_QUERY,:MODE?,query,Control / NCO-IQ,yes
+NCO_CARRIER_FREQUENCY1,:NCO:CFR1,set (needs value),Control / NCO-IQ,yes
+NCO_CARRIER_FREQUENCY1_DEFAULT_QUERY,:NCO:CFR1 DEF?,query,Control / NCO-IQ,yes
+NCO_CARRIER_FREQUENCY1_MAXIMUM_QUERY,:NCO:CFR1 MAX?,query,Control / NCO-IQ,yes
+NCO_CARRIER_FREQUENCY1_MINIMUM_QUERY,:NCO:CFR1 MIN?,query,Control / NCO-IQ,yes
+NCO_CARRIER_FREQUENCY1_QUERY,:NCO:CFR1?,query,Control / NCO-IQ,no
+NCO_CARRIER_FREQUENCY1_RANGE_QUERY,:NCO:CFR1 RANG?,query,Control / NCO-IQ,no
+NCO_CARRIER_FREQUENCY2,:NCO:CFR2,set (needs value),Control / NCO-IQ,yes
+NCO_CARRIER_FREQUENCY2_DEFAULT_QUERY,:NCO:CFR2 DEF?,query,Control / NCO-IQ,yes
+NCO_CARRIER_FREQUENCY2_MAXIMUM_QUERY,:NCO:CFR2 MAX?,query,Control / NCO-IQ,yes
+NCO_CARRIER_FREQUENCY2_MINIMUM_QUERY,:NCO:CFR2 MIN?,query,Control / NCO-IQ,yes
+NCO_CARRIER_FREQUENCY2_QUERY,:NCO:CFR2?,query,Control / NCO-IQ,no
+NCO_CARRIER_FREQUENCY2_RANGE_QUERY,:NCO:CFR2 RANG?,query,Control / NCO-IQ,no
+NCO_MODE_DUAL,:NCO:MODE DUAL,action / fixed setting,Control / NCO-IQ,no
+NCO_MODE_QUERY,:NCO:MODE?,query,Control / NCO-IQ,no
+NCO_MODE_SINGLE,:NCO:MODE SING,action / fixed setting,Control / NCO-IQ,no
+NCO_PHASE1,:NCO:PHAS1,set (needs value),Control / NCO-IQ,no
+NCO_PHASE1_QUERY,:NCO:PHAS1?,query,Control / NCO-IQ,no
+NCO_PHASE2,:NCO:PHAS2,set (needs value),Control / NCO-IQ,no
+NCO_PHASE2_QUERY,:NCO:PHAS2?,query,Control / NCO-IQ,no
+NCO_SIX_DB_GAIN_CH1_OFF,:NCO:SIXD1 OFF,action / fixed setting,Control / NCO-IQ,no
+NCO_SIX_DB_GAIN_CH1_ON,:NCO:SIXD1 ON,action / fixed setting,Control / NCO-IQ,no
+NCO_SIX_DB_GAIN_CH1_QUERY,:NCO:SIXD1?,query,Control / NCO-IQ,no
+NCO_SIX_DB_GAIN_CH2_OFF,:NCO:SIXD2 OFF,action / fixed setting,Control / NCO-IQ,no
+NCO_SIX_DB_GAIN_CH2_ON,:NCO:SIXD2 ON,action / fixed setting,Control / NCO-IQ,no
+NCO_SIX_DB_GAIN_CH2_QUERY,:NCO:SIXD2?,query,Control / NCO-IQ,no
+ARBITRARY_MODE,:FUNC:MODE USER,action / fixed setting,Control / Run mode,yes
+ARBITRARY_SOURCE_ADC,:TRAC:SEL:SOUR ADC,action / fixed setting,Control / Run mode,no
+ARBITRARY_SOURCE_BUS,:TRAC:SEL:SOUR BUS,action / fixed setting,Control / Run mode,yes
+ARBITRARY_SOURCE_DCT,:TRAC:SEL:SOUR DCT,action / fixed setting,Control / Run mode,no
+ARBITRARY_SOURCE_EXTERNAL,:TRAC:SEL:SOUR EXT,action / fixed setting,Control / Run mode,yes
+ARBITRARY_SOURCE_QUERY,:TRAC:SEL:SOUR?,query,Control / Run mode,no
+ARBITRARY_TIMING_EVENTUALLY,:TRAC:SEL:TIM EVEN,action / fixed setting,Control / Run mode,no
+ARBITRARY_TIMING_IMMEDIATE,:TRAC:SEL:TIM IMM,action / fixed setting,Control / Run mode,no
+ARBITRARY_TIMING_QUERY,:TRAC:SEL:TIM?,query,Control / Run mode,no
+CONTINUOUS_BUS,:INIT:CONT:ENAB:SOUR BUS,action / fixed setting,Control / Run mode,no
+CONTINUOUS_ENABLE_ARMED,:INIT:CONT:ENAB ARM,action / fixed setting,Control / Run mode,no
+CONTINUOUS_ENABLE_QUERY,:INIT:CONT:ENAB?,query,Control / Run mode,no
+CONTINUOUS_ENABLE_SELF,:INIT:CONT:ENAB SELF,action / fixed setting,Control / Run mode,no
+CONTINUOUS_EVENT,:INIT:CONT:ENAB:SOUR EVEN,action / fixed setting,Control / Run mode,no
+CONTINUOUS_EVENT_SLOPE_EITHER,:ARM:SLOP EITH,action / fixed setting,Control / Run mode,no
+CONTINUOUS_EVENT_SLOPE_POSITIVE,:ARM:SLOP POS,action / fixed setting,Control / Run mode,no
+CONTINUOUS_EVENT_SLOPE_QUERY,:ARM:SLOP?,query,Control / Run mode,no
+CONTINUOUS_LEVEL,:ARM:LEV,set (needs value),Control / Run mode,no
+CONTINUOUS_LEVEL_QUERY,:ARM:LEV?,query,Control / Run mode,no
+CONTINUOUS_MODE_OFF,:INIT:CONT OFF,action / fixed setting,Control / Run mode,yes
+CONTINUOUS_MODE_ON,:INIT:CONT ON,action / fixed setting,Control / Run mode,yes
+CONTINUOUS_MODE_QUERY,:INIT:CONT?,query,Control / Run mode,no
+CONTINUOUS_SOURCE_QUERY,:INIT:CONT:ENAB:SOUR?,query,Control / Run mode,no
+CONTINUOUS_TRIG,:INIT:CONT:ENAB:SOUR TRIG,action / fixed setting,Control / Run mode,no
+SYNC_OFF,:OUTP:SYNC OFF,action / fixed setting,Control / Sync,no
+SYNC_ON,:OUTP:SYNC ON,action / fixed setting,Control / Sync,no
+SYNC_POSITION,:OUTP:SYNC:POS,set (needs value),Control / Sync,no
+SYNC_POSITION_QUERY,:OUTP:SYNC:POS?,query,Control / Sync,no
+SYNC_SOURCE_CH1,:OUTP:SYNC:SOUR CH1,action / fixed setting,Control / Sync,no
+SYNC_SOURCE_CH2,:OUTP:SYNC:SOUR CH2,action / fixed setting,Control / Sync,no
+SYNC_SOURCE_CH3,:OUTP:SYNC:SOUR CH3,action / fixed setting,Control / Sync,no
+SYNC_SOURCE_CH4,:OUTP:SYNC:SOUR CH4,action / fixed setting,Control / Sync,no
+SYNC_SOURCE_QUERY,:OUTP:SYNC:SOUR?,query,Control / Sync,no
+SYNC_STATE_QUERY,:OUTP:SYNC?,query,Control / Sync,no
+SYNC_TYPE_PULSE,:OUTP:SYNC:FUNC PULS,action / fixed setting,Control / Sync,no
+SYNC_TYPE_QUERY,:OUTP:SYNC:FUNC?,query,Control / Sync,no
+SYNC_TYPE_WCOM,:OUTP:SYNC:FUNC WCOM,action / fixed setting,Control / Sync,no
+SYNC_WIDTH,:OUTP:SYNC:WIDT,set (needs value),Control / Sync,no
+SYNC_WIDTH_QUERY,:OUTP:SYNC:WIDT?,query,Control / Sync,no
+TRIGGER_COUNT,:TRIG:COUN,set (needs value),Control / Trigger,yes
+TRIGGER_COUNT_DEFAULT_QUERY,:TRIG:COUN DEF?,query,Control / Trigger,yes
+TRIGGER_COUNT_MAXIMUM_QUERY,:TRIG:COUN MAX?,query,Control / Trigger,yes
+TRIGGER_COUNT_MINIMUM_QUERY,:TRIG:COUN MIN?,query,Control / Trigger,yes
+TRIGGER_COUNT_QUERY,:TRIG:COUN?,query,Control / Trigger,no
+TRIGGER_COUNT_RANGE_QUERY,:TRIG:COUN RANG?,query,Control / Trigger,no
+TRIGGER_COUPLE_OFF,:TRIG:COUP OFF,action / fixed setting,Control / Trigger,no
+TRIGGER_COUPLE_ON,:TRIG:COUP ON,action / fixed setting,Control / Trigger,no
+TRIGGER_COUPLE_QUERY,:TRIG:COUP?,query,Control / Trigger,no
+TRIGGER_DELAY,:TRIG:DEL,set (needs value),Control / Trigger,no
+TRIGGER_DELAY_QUERY,:TRIG:DEL?,query,Control / Trigger,no
+TRIGGER_GATE_OFF,:TRIG:GAT OFF,action / fixed setting,Control / Trigger,yes
+TRIGGER_GATE_ON,:TRIG:GAT ON,action / fixed setting,Control / Trigger,yes
+TRIGGER_GATE_QUERY,:TRIG:GAT?,query,Control / Trigger,no
+TRIGGER_HIGH_PASS,:TRIG:FILT:HPAS:WIDT,set (needs value),Control / Trigger,no
+TRIGGER_HIGH_PASS_OFF,:TRIG: FILT:HPAS OFF,action / fixed setting,Control / Trigger,no
+TRIGGER_HIGH_PASS_ON,:TRIG:FILT:HPAS ON,action / fixed setting,Control / Trigger,no
+TRIGGER_HIGH_PASS_QUERY,:TRIG:FILT:HPAS:WIDT?,query,Control / Trigger,no
+TRIGGER_HIGH_PASS_STATE_QUERY,:TRIG: FILT:HPAS?,query,Control / Trigger,no
+TRIGGER_HOLDOFF,:TRIG:HOLD,set (needs value),Control / Trigger,no
+TRIGGER_HOLDOFF_OFF,:TRIG:HOLD:STAT OFF,action / fixed setting,Control / Trigger,no
+TRIGGER_HOLDOFF_ON,:TRIG:HOLD:STAT ON,action / fixed setting,Control / Trigger,no
+TRIGGER_HOLDOFF_QUERY,:TRIG:HOLD?,query,Control / Trigger,no
+TRIGGER_HOLDOFF_STATE_QUERY,:TRIG:HOLD:STAT?,query,Control / Trigger,no
+TRIGGER_IDLE_CURRENTSEG,:TRIG:IDLE CURR,action / fixed setting,Control / Trigger,no
+TRIGGER_IDLE_DC,:TRIG:IDLE DC,action / fixed setting,Control / Trigger,no
+TRIGGER_IDLE_FIRSTPOINT,:TRIG:IDLE FIRS,action / fixed setting,Control / Trigger,no
+TRIGGER_IDLE_LEVEL,:TRIG:IDLE:LEV,set (needs value),Control / Trigger,yes
+TRIGGER_IDLE_LEVEL_DEFAULT_QUERY,:TRIG:IDLE:LEV DEF?,query,Control / Trigger,yes
+TRIGGER_IDLE_LEVEL_MAXIMUM_QUERY,:TRIG:IDLE:LEV MAX?,query,Control / Trigger,yes
+TRIGGER_IDLE_LEVEL_MINIMUM_QUERY,:TRIG:IDLE:LEV MIN?,query,Control / Trigger,yes
+TRIGGER_IDLE_LEVEL_QUERY,:TRIG:IDLE:LEV?,query,Control / Trigger,no
+TRIGGER_IDLE_LEVEL_RANGE_QUERY,:TRIG:IDLE:LEV RANG?,query,Control / Trigger,no
+TRIGGER_IDLE_QUERY,:TRIG:IDLE?,query,Control / Trigger,yes
+TRIGGER_IMMEDIATE,:TRIG IMM,action / fixed setting,Control / Trigger,no
+TRIGGER_INPUT_10K_OHM,:TRIG:INP:IMP 10K,action / fixed setting,Control / Trigger,no
+TRIGGER_INPUT_50_OHM,:TRIG:INP:IMP 50,action / fixed setting,Control / Trigger,no
+TRIGGER_INPUT_QUERY,:TRIG:INP:IMP?,query,Control / Trigger,no
+TRIGGER_INT_DELAY,:TRIG:TIM:DEL,set (needs value),Control / Trigger,no
+TRIGGER_INT_DELAY_QUERY,:TRIG:TIM:DEL?,query,Control / Trigger,no
+TRIGGER_LEVEL,:TRIG:LEV,set (needs value),Control / Trigger,yes
+TRIGGER_LEVEL_DEFAULT_QUERY,:TRIG:LEV DEF?,query,Control / Trigger,yes
+TRIGGER_LEVEL_MAXIMUM_QUERY,:TRIG:LEV MAX?,query,Control / Trigger,yes
+TRIGGER_LEVEL_MINIMUM_QUERY,:TRIG:LEV MIN?,query,Control / Trigger,yes
+TRIGGER_LEVEL_QUERY,:TRIG:LEV?,query,Control / Trigger,no
+TRIGGER_LEVEL_RANGE_QUERY,:TRIG:LEV RANG?,query,Control / Trigger,no
+TRIGGER_LOW_JITTER_OFF,:TRIG:LTJ OFF,action / fixed setting,Control / Trigger,yes
+TRIGGER_LOW_JITTER_ON,:TRIG:LTJ ON,action / fixed setting,Control / Trigger,yes
+TRIGGER_LOW_JITTER_QUERY,:TRIG:LTJ?,query,Control / Trigger,no
+TRIGGER_LOW_PASS,:TRIG:FILT:LPAS:WIDT,set (needs value),Control / Trigger,no
+TRIGGER_LOW_PASS_OFF,:TRIG:FILT:LPAS OFF,action / fixed setting,Control / Trigger,no
+TRIGGER_LOW_PASS_ON,:TRIG:FILT:LPAS ON,action / fixed setting,Control / Trigger,no
+TRIGGER_LOW_PASS_QUERY,:TRIG:FILT:LPAS:WIDT?,query,Control / Trigger,no
+TRIGGER_LOW_PASS_STATE_QUERY,:TRIG:FILT:LPAS?,query,Control / Trigger,no
+TRIGGER_MODE,:INIT:CONT OFF;:INIT:GATE OFF,action / fixed setting,Control / Trigger,no
+TRIGGER_MODE_DELAY,:TRIG:TIM:MODE DEL,action / fixed setting,Control / Trigger,no
+TRIGGER_MODE_EVENTUALLY,:TRIG:MODE EVEN,action / fixed setting,Control / Trigger,yes
+TRIGGER_MODE_IMMEDIATE,:TRIG:MODE IMM,action / fixed setting,Control / Trigger,yes
+TRIGGER_MODE_NORMAL,:TRIG:MODE NORM,action / fixed setting,Control / Trigger,no
+TRIGGER_MODE_OVERRIDE,:TRIG:MODE OVER,action / fixed setting,Control / Trigger,no
+TRIGGER_MODE_QUERY,:TRIG:MODE?,query,Control / Trigger,no
+TRIGGER_MODE_TIME,:TRIG:TIM:MODE TIME,action / fixed setting,Control / Trigger,no
+TRIGGER_PULSE_COUNT_QUERY,:TRIG:PULS:COUN?,query,Control / Trigger,no
+TRIGGER_PULSE_COUNT_RESET,:TRIG:PULS:COUN:RES,action / fixed setting,Control / Trigger,no
+TRIGGER_PULSE_OFF,:TRIG:PULS OFF,action / fixed setting,Control / Trigger,no
+TRIGGER_PULSE_ON,:TRIG:PULS ON,action / fixed setting,Control / Trigger,no
+TRIGGER_PULSE_QUERY,:TRIG:PULS?,query,Control / Trigger,no
+TRIGGER_SELECT_INT,:TRIG:SEL INT,action / fixed setting,Control / Trigger,yes
+TRIGGER_SELECT_QUERY,:TRIG:SEL?,query,Control / Trigger,yes
+TRIGGER_SELECT_TRG1,:TRIG:SEL TRG1,action / fixed setting,Control / Trigger,no
+TRIGGER_SELECT_TRG2,:TRIG:SEL TRG2,action / fixed setting,Control / Trigger,no
+TRIGGER_SLOPE_EITHER,:TRIG:SLOP EITH,action / fixed setting,Control / Trigger,no
+TRIGGER_SLOPE_NEGATIVE,:TRIG:SLOP NEG,action / fixed setting,Control / Trigger,no
+TRIGGER_SLOPE_POSITIVE,:TRIG:SLOP POS,action / fixed setting,Control / Trigger,no
+TRIGGER_SLOPE_QUERY,:TRIG:SLOP?,query,Control / Trigger,yes
+TRIGGER_SOURCE_BUS,:TRIG:SOUR BUS,action / fixed setting,Control / Trigger,no
+TRIGGER_SOURCE_DISABLE_CPU,:TRIG:SOUR:DIS CPU,action / fixed setting,Control / Trigger,yes
+TRIGGER_SOURCE_DISABLE_FEEDBACK_TRIG,:TRIG:SOUR:DIS FBTR,action / fixed setting,Control / Trigger,yes
+TRIGGER_SOURCE_DISABLE_HW,:TRIG:SOUR:DIS HWC,action / fixed setting,Control / Trigger,yes
+TRIGGER_SOURCE_DISABLE_INT,:TRIG:SOUR:DIS INT,action / fixed setting,Control / Trigger,yes
+TRIGGER_SOURCE_DISABLE_NONE,:TRIG:SOUR:DIS NONE,action / fixed setting,Control / Trigger,yes
+TRIGGER_SOURCE_DISABLE_QUERY,:TRIG:SOUR:DIS?,query,Control / Trigger,yes
+TRIGGER_SOURCE_DISABLE_TRG1,:TRIG:SOUR:DIS TRG1,action / fixed setting,Control / Trigger,yes
+TRIGGER_SOURCE_DISABLE_TRG2,:TRIG:SOUR:DIS TRG2,action / fixed setting,Control / Trigger,yes
+TRIGGER_SOURCE_ENABLE_CPU,:TRIG:SOUR:ENAB CPU,action / fixed setting,Control / Trigger,yes
+TRIGGER_SOURCE_ENABLE_FEEDBACK_TRIG,:TRIG:SOUR:ENAB FBTR,action / fixed setting,Control / Trigger,yes
+TRIGGER_SOURCE_ENABLE_HW,:TRIG:SOUR:ENAB HWC,action / fixed setting,Control / Trigger,yes
+TRIGGER_SOURCE_ENABLE_INT,:TRIG:SOUR:ENAB INT,action / fixed setting,Control / Trigger,yes
+TRIGGER_SOURCE_ENABLE_NONE,:TRIG:SOUR:ENAB NONE,action / fixed setting,Control / Trigger,yes
+TRIGGER_SOURCE_ENABLE_QUERY,:TRIG:SOUR:ENAB?,query,Control / Trigger,yes
+TRIGGER_SOURCE_ENABLE_TRG1,:TRIG:SOUR:ENAB TRG1,action / fixed setting,Control / Trigger,yes
+TRIGGER_SOURCE_ENABLE_TRG2,:TRIG:SOUR:ENAB TRG2,action / fixed setting,Control / Trigger,yes
+TRIGGER_SOURCE_EVENT,:TRIG:SOUR EVEN,action / fixed setting,Control / Trigger,no
+TRIGGER_SOURCE_EXTERNAL,:TRIG:SOUR EXT,action / fixed setting,Control / Trigger,no
+TRIGGER_SOURCE_INT,:TRIG:SOUR TIM,action / fixed setting,Control / Trigger,no
+TRIGGER_SOURCE_QUERY,:TRIG:SOUR?,query,Control / Trigger,no
+TRIGGER_STATE_OFF,:TRIG:STAT OFF,action / fixed setting,Control / Trigger,yes
+TRIGGER_STATE_ON,:TRIG:STAT ON,action / fixed setting,Control / Trigger,yes
+TRIGGER_STATE_QUERY,:TRIG:STAT?,query,Control / Trigger,yes
+TRIGGER_TIMER,:TRIG:TIM:TIME,set (needs value),Control / Trigger,yes
+TRIGGER_TIMER_DEFAULT_QUERY,:TRIG:TIM DEF?,query,Control / Trigger,yes
+TRIGGER_TIMER_MAXIMUM_QUERY,:TRIG:TIM MAX?,query,Control / Trigger,yes
+TRIGGER_TIMER_MINIMUM_QUERY,:TRIG:TIM MIN?,query,Control / Trigger,yes
+TRIGGER_TIMER_QUERY,:TRIG:TIM:TIME?,query,Control / Trigger,no
+TRIGGER_TIMER_RANGE_QUERY,:TRIG:TIM RANG?,query,Control / Trigger,no
+TRIGGER_WIDTH,:TRIG:WIDT,set (needs value),Control / Trigger,yes
+TRIGGER_WIDTH_DEFAULT_QUERY,:TRIG:WIDT DEF?,query,Control / Trigger,yes
+TRIGGER_WIDTH_MAXIMUM_QUERY,:TRIG:WIDT MAX?,query,Control / Trigger,yes
+TRIGGER_WIDTH_MINIMUM_QUERY,:TRIG:WIDT MIN?,query,Control / Trigger,yes
+TRIGGER_WIDTH_QUERY,:TRIG:WIDT?,query,Control / Trigger,no
+TRIGGER_WIDTH_RANGE_QUERY,:TRIG:WIDT RANG?,query,Control / Trigger,no
+DIGITIZER_ACQUIRE,:DIG:ACQ,set (needs value),Digitizer,no
+DIGITIZER_ACQUIRE_CAPTURE,:DIG:ACQ:CAPT,set (needs value),Digitizer,yes
+DIGITIZER_ACQUIRE_CAPTURE_ALL,:DIG:ACQ:CAPT:ALL,action / fixed setting,Digitizer,no
+DIGITIZER_ACQUIRE_CAPTURE_QUERY,:DIG:ACQ:CAPT?,query,Digitizer,yes
+DIGITIZER_ACQUIRE_DEFINE_FRAMES,:DIG:ACQ:DEF,set (needs value),Digitizer,yes
+DIGITIZER_ACQUIRE_DEFINE_FRAMES_QUERY,:DIG:ACQ:DEF?,query,Digitizer,yes
+DIGITIZER_ACQUIRE_FREE_MEMORY,:DIG:ACQ:FREE,action / fixed setting,Digitizer,no
+DIGITIZER_ACQUIRE_MARKER_OFF,:DIG:ACQ:MARK OFF,action / fixed setting,Digitizer,yes
+DIGITIZER_ACQUIRE_MARKER_ON,:DIG:ACQ:MARK ON,action / fixed setting,Digitizer,yes
+DIGITIZER_ACQUIRE_MARKER_QUERY,:DIG:ACQ:MARK?,query,Digitizer,yes
+DIGITIZER_ACQUIRE_QUERY,:DIG:ACQ?,query,Digitizer,no
+DIGITIZER_ACQUIRE_STATUS_QUERY,:DIG:ACQ:STAT?,query,Digitizer,yes
+DIGITIZER_ACQUIRE_ZERO,:DIG:ACQ:ZERO,set (needs value),Digitizer,yes
+DIGITIZER_ACQUIRE_ZERO_ALL,:DIG:ACQ:ZERO:ALL,set (needs value),Digitizer,yes
+DIGITIZER_CHANNEL_OFFSET,:DIG:CHAN:OFFS,set (needs value),Digitizer,yes
+DIGITIZER_CHANNEL_OFFSET_DEFAULT_QUERY,:DIG:CHAN:OFFS DEF?,query,Digitizer,no
+DIGITIZER_CHANNEL_OFFSET_MAXIMUM_QUERY,:DIG:CHAN:OFFS MAX?,query,Digitizer,no
+DIGITIZER_CHANNEL_OFFSET_MINIMUM_QUERY,:DIG:CHAN:OFFS MIN?,query,Digitizer,no
+DIGITIZER_CHANNEL_OFFSET_QUERY,:DIG:CHAN:OFFS?,query,Digitizer,yes
+DIGITIZER_CHANNEL_OFFSET_RANGE_QUERY,:DIG:CHAN:OFFS RANG?,query,Digitizer,no
+DIGITIZER_CHANNEL_RANGE_HIGH,:DIG:CHAN:RANG HIGH,action / fixed setting,Digitizer,yes
+DIGITIZER_CHANNEL_RANGE_LOW,:DIG:CHAN:RANG LOW,action / fixed setting,Digitizer,yes
+DIGITIZER_CHANNEL_RANGE_MEDIUM,:DIG:CHAN:RANG MED,action / fixed setting,Digitizer,yes
+DIGITIZER_CHANNEL_RANGE_QUERY,:DIG:CHAN:RANG?,query,Digitizer,yes
+DIGITIZER_CHANNEL_SELECT_CH1,:DIG:CHAN CH1,action / fixed setting,Digitizer,yes
+DIGITIZER_CHANNEL_SELECT_CH2,:DIG:CHAN CH2,action / fixed setting,Digitizer,yes
+DIGITIZER_CHANNEL_SELECT_QUERY,:DIG:CHAN?,query,Digitizer,no
+DIGITIZER_CHANNEL_STATE_DISABLED,:DIG:CHAN:STAT DIS,action / fixed setting,Digitizer,yes
+DIGITIZER_CHANNEL_STATE_ENABLED,:DIG:CHAN:STAT ENAB,action / fixed setting,Digitizer,yes
+DIGITIZER_CHANNEL_STATE_QUERY,:DIG:CHAN:STAT?,query,Digitizer,yes
+DIGITIZER_DATA_CHUNK,:DIG:DATA:CHUN,set (needs value),Digitizer,yes
+DIGITIZER_DATA_CHUNK_QUERY,:DIG:DATA:CHUN?,query,Digitizer,yes
+DIGITIZER_DATA_FILE_NAME,:DIG:DATA:FNAM,set (needs value),Digitizer,no
+DIGITIZER_DATA_FORMAT_F32,:DIG:DATA:FORM F32,action / fixed setting,Digitizer,no
+DIGITIZER_DATA_FORMAT_F64,:DIG:DATA:FORM F64,action / fixed setting,Digitizer,no
+DIGITIZER_DATA_FORMAT_QUERY,:DIG:DATA:FORM?,query,Digitizer,no
+DIGITIZER_DATA_FORMAT_U16,:DIG:DATA:FORM U16,action / fixed setting,Digitizer,no
+DIGITIZER_DATA_FRAMES,:DIG:DATA:FRAM,set (needs value),Digitizer,yes
+DIGITIZER_DATA_FRAMES_QUERY,:DIG:DATA:FRAM?,query,Digitizer,yes
+DIGITIZER_DATA_READ,:DIG:DATA:READ?,query,Digitizer,yes
+DIGITIZER_DATA_SELECT_ALL,:DIG:DATA:SEL ALL,action / fixed setting,Digitizer,yes
+DIGITIZER_DATA_SELECT_CHUNK,:DIG:DATA:SEL CHUN,action / fixed setting,Digitizer,yes
+DIGITIZER_DATA_SELECT_FRAMES,:DIG:DATA:SEL FRAM,action / fixed setting,Digitizer,yes
+DIGITIZER_DATA_SELECT_QUERY,:DIG:DATA:SEL?,query,Digitizer,yes
+DIGITIZER_DATA_SIZE,:DIG:DATA:SIZE?,query,Digitizer,yes
+DIGITIZER_DATA_STORE,:DIG:DATA:STOR,set (needs value),Digitizer,no
+DIGITIZER_DATA_TYPE_BOTH,:DIG:DATA:TYPE BOTH,action / fixed setting,Digitizer,no
+DIGITIZER_DATA_TYPE_FRAMES,:DIG:DATA:TYPE FRAM,action / fixed setting,Digitizer,yes
+DIGITIZER_DATA_TYPE_HEADERS,:DIG:DATA:TYPE HEAD,action / fixed setting,Digitizer,yes
+DIGITIZER_DATA_TYPE_QUERY,:DIG:DATA:TYPE?,query,Digitizer,no
+DIGITIZER_DATA_X_INCREMENT_QUERY,:DIG:DATA:XINC?,query,Digitizer,no
+DIGITIZER_DATA_X_OFFSET_QUERY,:DIG:DATA:XOFF?,query,Digitizer,no
+DIGITIZER_DATA_Y_INCREMENT_QUERY,:DIG:DATA:YINC?,query,Digitizer,no
+DIGITIZER_DATA_Y_OFFSET_QUERY,:DIG:DATA:YOFF?,query,Digitizer,no
+DIGITIZER_DDC_BIND_OFF,:DIG:DDC:BIND OFF,action / fixed setting,Digitizer,no
+DIGITIZER_DDC_BIND_ON,:DIG:DDC:BIND ON,action / fixed setting,Digitizer,no
+DIGITIZER_DDC_BIND_QUERY,:DIG:DDC:BIND?,query,Digitizer,no
+DIGITIZER_DDC_CFREQUENCY1,:DIG:DDC:CFR1,set (needs value),Digitizer,no
+DIGITIZER_DDC_CFREQUENCY1_QUERY,:DIG:DDC:CFR1?,query,Digitizer,no
+DIGITIZER_DDC_CFREQUENCY2,:DIG:DDC:CFR2,set (needs value),Digitizer,no
+DIGITIZER_DDC_CFREQUENCY2_QUERY,:DIG:DDC:CFR2?,query,Digitizer,no
+DIGITIZER_DDC_CLK_SOURCE_AWG,:DIG:DDC:CLKS AWG,action / fixed setting,Digitizer,no
+DIGITIZER_DDC_CLK_SOURCE_DIG,:DIG:DDC:CLKS DIG,action / fixed setting,Digitizer,no
+DIGITIZER_DDC_CLK_SOURCE_QUERY,:DIG:DDC:CLKS?,query,Digitizer,no
+DIGITIZER_DDC_DECIMATION_QUERY,:DIG:DDC:DEC?,query,Digitizer,no
+DIGITIZER_DDC_MODE_COMPLEX,:DIG:DDC:MODE COMP,action / fixed setting,Digitizer,no
+DIGITIZER_DDC_MODE_QUERY,:DIG:DDC:MODE?,query,Digitizer,no
+DIGITIZER_DDC_MODE_REAL,:DIG:DDC:MODE REAL,action / fixed setting,Digitizer,no
+DIGITIZER_DDC_PHASE1,:DIG:DDC:PHAS1,set (needs value),Digitizer,no
+DIGITIZER_DDC_PHASE1_QUERY,:DIG:DDC:PHAS1?,query,Digitizer,no
+DIGITIZER_DDC_PHASE2,:DIG:DDC:PHAS2,set (needs value),Digitizer,no
+DIGITIZER_DDC_PHASE2_QUERY,:DIG:DDC:PHAS2?,query,Digitizer,no
+DIGITIZER_INITIATE_STATE_OFF,:DIG:INIT OFF,action / fixed setting,Digitizer,yes
+DIGITIZER_INITIATE_STATE_ON,:DIG:INIT ON,action / fixed setting,Digitizer,yes
+DIGITIZER_INITIATE_STATE_QUERY,:DIG:INIT?,query,Digitizer,yes
+DIGITIZER_MODE_DUAL,:DIG:MODE DUAL,action / fixed setting,Digitizer,yes
+DIGITIZER_MODE_QUERY,:DIG:MODE?,query,Digitizer,yes
+DIGITIZER_MODE_SING,:DIG:MODE SING,action / fixed setting,Digitizer,yes
+DIGITIZER_NUMBER_OF_DIGITIZERS_QUERY,:DIG MAX?,query,Digitizer,yes
+DIGITIZER_PRE_TRIGGER,:DIG:PRET,set (needs value),Digitizer,yes
+DIGITIZER_PRE_TRIGGER_QUERY,:DIG:PRET?,query,Digitizer,yes
+DIGITIZER_PULSE_COUNT_QUERY,:DIG:PULS:COUN?,query,Digitizer,no
+DIGITIZER_PULSE_EXTERNAL_FIXED,":DIG:PULS EXT, FIX,",set (needs value),Digitizer,no
+DIGITIZER_PULSE_EXTERNAL_GATED,":DIG:PULS EXT, GAT,",set (needs value),Digitizer,no
+DIGITIZER_PULSE_INTERNAL_FIXED,":DIG:PULS INT,FIX,",set (needs value),Digitizer,no
+DIGITIZER_PULSE_INTERNAL_GATED,":DIG:PULS INT,GAT,",set (needs value),Digitizer,no
+DIGITIZER_PULSE_QUERY,:DIG:PULS?,query,Digitizer,no
+DIGITIZER_SCLK_FREQUENCY,:DIG:FREQ,set (needs value),Digitizer,yes
+DIGITIZER_SCLK_FREQUENCY_DEFAULT_QUERY,:DIG:FREQ DEF?,query,Digitizer,yes
+DIGITIZER_SCLK_FREQUENCY_MAXIMUM,:DIG:FREQ MAX,action / fixed setting,Digitizer,no
+DIGITIZER_SCLK_FREQUENCY_MAXIMUM_QUERY,:DIG:FREQ MAX?,query,Digitizer,yes
+DIGITIZER_SCLK_FREQUENCY_MINIMUM,:DIG:FREQ MIN,action / fixed setting,Digitizer,no
+DIGITIZER_SCLK_FREQUENCY_MINIMUM_QUERY,:DIG:FREQ MIN?,query,Digitizer,yes
+DIGITIZER_SCLK_FREQUENCY_QUERY,:DIG:FREQ?,query,Digitizer,yes
+DIGITIZER_SCLK_FREQUENCY_RANGE_QUERY,:DIG:FREQ RANG?,query,Digitizer,no
+DIGITIZER_SCLK_FREQUENCY_SOURCE_EXTERNAL,:DIG:FREQ:SOUR EXT,action / fixed setting,Digitizer,no
+DIGITIZER_SCLK_FREQUENCY_SOURCE_INTERNAL,:DIG:FREQ:SOUR INT,action / fixed setting,Digitizer,no
+DIGITIZER_SCLK_FREQUENCY_SOURCE_QUERY,:DIG:FREQ:SOUR?,query,Digitizer,no
+DIGITIZER_SELECT_DIG1,:DIG DIG1,action / fixed setting,Digitizer,no
+DIGITIZER_SELECT_DIG2,:DIG DIG2,action / fixed setting,Digitizer,no
+DIGITIZER_SELECT_QUERY,:DIG?,query,Digitizer,no
+DIGITIZER_TRIGGER_AWG_DELAY,:DIG:TRIG:AWG:TDEL,set (needs value),Digitizer,yes
+DIGITIZER_TRIGGER_AWG_DELAY_QUERY,:DIG:TRIG:AWG:TDEL?,query,Digitizer,yes
+DIGITIZER_TRIGGER_CONDITION_GREATER,:DIG:TRIG:COND GREA,action / fixed setting,Digitizer,no
+DIGITIZER_TRIGGER_CONDITION_QUERY,:DIG:TRIG:COND?,query,Digitizer,no
+DIGITIZER_TRIGGER_CONDITION_SHORTER,:DIG:TRIG:COND SHOR,action / fixed setting,Digitizer,no
+DIGITIZER_TRIGGER_DELAY_EXTERNAL,:DIG:TRIG:DEL:EXT,set (needs value),Digitizer,yes
+DIGITIZER_TRIGGER_DELAY_EXTERNAL_DEFAULT_QUERY,:DIG:TRIG:DEL:EXT DEF?,query,Digitizer,no
+DIGITIZER_TRIGGER_DELAY_EXTERNAL_MAXIMUM_QUERY,:DIG:TRIG:DEL:EXT MAX?,query,Digitizer,no
+DIGITIZER_TRIGGER_DELAY_EXTERNAL_MINIMUM_QUERY,:DIG:TRIG:DEL:EXT MIN?,query,Digitizer,no
+DIGITIZER_TRIGGER_DELAY_EXTERNAL_QUERY,:DIG:TRIG:DEL:EXT?,query,Digitizer,yes
+DIGITIZER_TRIGGER_DELAY_EXTERNAL_RANGE_QUERY,:DIG:TRIG:DEL:EXT RANG?,query,Digitizer,no
+DIGITIZER_TRIGGER_HOLDOFF,:DIG:TRIG:HOLD,set (needs value),Digitizer,yes
+DIGITIZER_TRIGGER_HOLDOFF_DEFAULT_QUERY,:DIG:TRIG:HOLD DEF?,query,Digitizer,no
+DIGITIZER_TRIGGER_HOLDOFF_MAXIMUM_QUERY,:DIG:TRIG:HOLD MAX?,query,Digitizer,no
+DIGITIZER_TRIGGER_HOLDOFF_MINIMUM_QUERY,:DIG:TRIG:HOLD MIN?,query,Digitizer,no
+DIGITIZER_TRIGGER_HOLDOFF_QUERY,:DIG:TRIG:HOLD?,query,Digitizer,yes
+DIGITIZER_TRIGGER_HOLDOFF_RANGE_QUERY,:DIG:TRIG:HOLD RANG?,query,Digitizer,no
+DIGITIZER_TRIGGER_IMMEDIATE,:DIG:TRIG:IMM,action / fixed setting,Digitizer,yes
+DIGITIZER_TRIGGER_LEVEL1,:DIG:TRIG:LEV1,set (needs value),Digitizer,yes
+DIGITIZER_TRIGGER_LEVEL1_DEFAULT_QUERY,:DIG:TRIG:LEV1 DEF?,query,Digitizer,no
+DIGITIZER_TRIGGER_LEVEL1_MAXIMUM_QUERY,:DIG:TRIG:LEV1 MAX?,query,Digitizer,no
+DIGITIZER_TRIGGER_LEVEL1_MINIMUM_QUERY,:DIG:TRIG:LEV1 MIN?,query,Digitizer,no
+DIGITIZER_TRIGGER_LEVEL1_QUERY,:DIG:TRIG:LEV1?,query,Digitizer,yes
+DIGITIZER_TRIGGER_LEVEL1_RANGE_QUERY,:DIG:TRIG:LEV1 RANG?,query,Digitizer,no
+DIGITIZER_TRIGGER_LEVEL2,:DIG:TRIG:LEV2,set (needs value),Digitizer,yes
+DIGITIZER_TRIGGER_LEVEL2_DEFAULT_QUERY,:DIG:TRIG:LEV2 DEF?,query,Digitizer,no
+DIGITIZER_TRIGGER_LEVEL2_MAXIMUM_QUERY,:DIG:TRIG:LEV2 MAX?,query,Digitizer,no
+DIGITIZER_TRIGGER_LEVEL2_MINIMUM_QUERY,:DIG:TRIG:LEV2 MIN?,query,Digitizer,no
+DIGITIZER_TRIGGER_LEVEL2_QUERY,:DIG:TRIG:LEV2?,query,Digitizer,yes
+DIGITIZER_TRIGGER_LEVEL2_RANGE_QUERY,:DIG:TRIG:LEV2 RANG?,query,Digitizer,no
+DIGITIZER_TRIGGER_SELF,:DIG:TRIG:SELF,set (needs value),Digitizer,yes
+DIGITIZER_TRIGGER_SELF_QUERY,:DIG:TRIG:SELF?,query,Digitizer,yes
+DIGITIZER_TRIGGER_SLOPE_NEGATIVE,:DIG:TRIG:SLOP NEG,action / fixed setting,Digitizer,yes
+DIGITIZER_TRIGGER_SLOPE_POSITIVE,:DIG:TRIG:SLOP POS,action / fixed setting,Digitizer,yes
+DIGITIZER_TRIGGER_SLOPE_QUERY,:DIG:TRIG:SLOP?,query,Digitizer,yes
+DIGITIZER_TRIGGER_SOURCE_CH1,:DIG:TRIG:SOUR CH1,action / fixed setting,Digitizer,yes
+DIGITIZER_TRIGGER_SOURCE_CH2,:DIG:TRIG:SOUR CH2,action / fixed setting,Digitizer,yes
+DIGITIZER_TRIGGER_SOURCE_CPU,:DIG:TRIG:SOUR CPU,action / fixed setting,Digitizer,yes
+DIGITIZER_TRIGGER_SOURCE_EXT,:DIG:TRIG:SOUR EXT,action / fixed setting,Digitizer,yes
+DIGITIZER_TRIGGER_SOURCE_MF1,:DIG:TRIG:SOUR MF1,action / fixed setting,Digitizer,yes
+DIGITIZER_TRIGGER_SOURCE_MF2,:DIG:TRIG:SOUR MF2,action / fixed setting,Digitizer,yes
+DIGITIZER_TRIGGER_SOURCE_MR1,:DIG:TRIG:SOUR MR1,action / fixed setting,Digitizer,yes
+DIGITIZER_TRIGGER_SOURCE_MR2,:DIG:TRIG:SOUR MR2,action / fixed setting,Digitizer,yes
+DIGITIZER_TRIGGER_SOURCE_QUERY,:DIG:TRIG:SOUR?,query,Digitizer,yes
+DIGITIZER_TRIGGER_SOURCE_TASK1,:DIG:TRIG:SOUR TASK1,action / fixed setting,Digitizer,yes
+DIGITIZER_TRIGGER_SOURCE_TASK2,:DIG:TRIG:SOUR TASK2,action / fixed setting,Digitizer,yes
+DIGITIZER_TRIGGER_SOURCE_TASK3,:DIG:TRIG:SOUR TASK3,action / fixed setting,Digitizer,yes
+DIGITIZER_TRIGGER_SOURCE_TASK4,:DIG:TRIG:SOUR TASK4,action / fixed setting,Digitizer,yes
+DIGITIZER_TRIGGER_TYPE_EDGE,:DIG:TRIG:TYPE EDGE,action / fixed setting,Digitizer,yes
+DIGITIZER_TRIGGER_TYPE_GATE,:DIG:TRIG:TYPE GATE,action / fixed setting,Digitizer,yes
+DIGITIZER_TRIGGER_TYPE_QUERY,:DIG:TRIG:TYPE?,query,Digitizer,yes
+DIGITIZER_TRIGGER_TYPE_WEDGE,:DIG:TRIG:TYPE WEDG,action / fixed setting,Digitizer,yes
+DIGITIZER_TRIGGER_TYPE_WGATE,:DIG:TRIG:TYPE WGAT,action / fixed setting,Digitizer,yes
+DIGITIZER_TRIGGER_WIDTH,:DIG:TRIG:WIDT,set (needs value),Digitizer,no
+DIGITIZER_TRIGGER_WIDTH_QUERY,:DIG:TRIG:WIDT?,query,Digitizer,no
+DIGITIZER_TRIGGER_WINDOW_START_LEVEL1_NEGATIVE,":DIG:TRIG:WIND:STAR 1,NEG",action / fixed setting,Digitizer,yes
+DIGITIZER_TRIGGER_WINDOW_START_LEVEL1_POSITIVE,":DIG:TRIG:WIND:STAR 1,POS",action / fixed setting,Digitizer,yes
+DIGITIZER_TRIGGER_WINDOW_START_LEVEL2_NEGATIVE,":DIG:TRIG:WIND:STAR 2,NEG",action / fixed setting,Digitizer,yes
+DIGITIZER_TRIGGER_WINDOW_START_LEVEL2_POSITIVE,":DIG:TRIG:WIND:STAR 2,POS",action / fixed setting,Digitizer,yes
+DIGITIZER_TRIGGER_WINDOW_START_QUERY,:DIG:TRIG:WIND:STAR?,query,Digitizer,yes
+DIGITIZER_TRIGGER_WINDOW_STOP_LEVEL1_NEGATIVE,":DIG:TRIG:WIND:STOP 1,NEG",action / fixed setting,Digitizer,yes
+DIGITIZER_TRIGGER_WINDOW_STOP_LEVEL1_POSITIVE,":DIG:TRIG:WIND:STOP 1,POS",action / fixed setting,Digitizer,yes
+DIGITIZER_TRIGGER_WINDOW_STOP_LEVEL2_NEGATIVE,":DIG:TRIG:WIND:STOP 2,NEG",action / fixed setting,Digitizer,yes
+DIGITIZER_TRIGGER_WINDOW_STOP_LEVEL2_POSITIVE,":DIG:TRIG:WIND:STOP 2,POS",action / fixed setting,Digitizer,yes
+DIGITIZER_TRIGGER_WINDOW_STOP_QUERY,:DIG:TRIG:WIND:STOP?,query,Digitizer,yes
+ACTIVE_SEGMENT,:TRAC:SEL?,query,General / IEEE-488.2,no
+ADVANCED_SEQUENCE_MODE,:FUNC:MODE ASEQ,action / fixed setting,General / IEEE-488.2,no
+CLEAR_ERRORS,*CLS,action / fixed setting,General / IEEE-488.2,yes
+CONTROL_MARKER1_DELAY,:MARK1:DEL,set (needs value),General / IEEE-488.2,no
+CONTROL_MARKER1_DELAY_QUERY,:MARK1:DEL?,query,General / IEEE-488.2,no
+CONTROL_MARKER1_POSITION,:MARK1:POS,set (needs value),General / IEEE-488.2,no
+CONTROL_MARKER1_POSITION_QUERY,:MARK1:POS?,query,General / IEEE-488.2,no
+CONTROL_MARKER1_VOLTAGE_HIGH,:MARK1:VOLT:HIGH,set (needs value),General / IEEE-488.2,no
+CONTROL_MARKER1_VOLTAGE_HIGH_QUERY,:MARK1:VOLT:HIGH?,query,General / IEEE-488.2,no
+CONTROL_MARKER1_VOLTAGE_LOW,:MARK1:VOLT:LOW,set (needs value),General / IEEE-488.2,no
+CONTROL_MARKER1_VOLTAGE_LOW_QUERY,:MARK1:VOLT:LOW?,query,General / IEEE-488.2,no
+CONTROL_MARKER1_WIDTH,:MARK1:WIDT,set (needs value),General / IEEE-488.2,no
+CONTROL_MARKER1_WIDTH_QUERY,:MARK1:WIDT?,query,General / IEEE-488.2,no
+CONTROL_MARKER2_DELAY,:MARK2:DEL,set (needs value),General / IEEE-488.2,no
+CONTROL_MARKER2_DELAY_QUERY,:MARK2:DEL?,query,General / IEEE-488.2,no
+CONTROL_MARKER2_POSITION,:MARK2:POS,set (needs value),General / IEEE-488.2,no
+CONTROL_MARKER2_POSITION_QUERY,:MARK2:POS?,query,General / IEEE-488.2,no
+CONTROL_MARKER2_VOLTAGE_HIGH,:MARK2:VOLT:HIGH,set (needs value),General / IEEE-488.2,no
+CONTROL_MARKER2_VOLTAGE_HIGH_QUERY,:MARK2:VOLT:HIGH?,query,General / IEEE-488.2,no
+CONTROL_MARKER2_VOLTAGE_LOW,:MARK2:VOLT:LOW,set (needs value),General / IEEE-488.2,no
+CONTROL_MARKER2_VOLTAGE_LOW_QUERY,:MARK2:VOLT:LOW?,query,General / IEEE-488.2,no
+CONTROL_MARKER2_WIDTH,:MARK2:WIDT,set (needs value),General / IEEE-488.2,no
+CONTROL_MARKER2_WIDTH_QUERY,:MARK2:WIDT?,query,General / IEEE-488.2,no
+CURRENT_TASK_NUMBER_QUERY,:TASK:CURR?,query,General / IEEE-488.2,no
+DOWNLOAD_METHOD_COMBINED,:TRAC:MODE COMB,action / fixed setting,General / IEEE-488.2,no
+ESE,*ESE,action / fixed setting,General / IEEE-488.2,no
+ESR,*ESR?,query,General / IEEE-488.2,no
+EXT_CLK_DIVIDER,:FREQ:RAST:DIV,set (needs value),General / IEEE-488.2,no
+EXT_CLK_DIVIDER_QUERY,:FREQ:RAST:DIV?,query,General / IEEE-488.2,no
+FUNCTION_MODE_QUERY,:FUNC:MODE?,query,General / IEEE-488.2,no
+GATED_MODE,:INIT:CONT OFF;:INIT:GATE ON,action / fixed setting,General / IEEE-488.2,no
+MODULATIONS_MODE,:FUNC:MODE MOD,action / fixed setting,General / IEEE-488.2,no
+OPC,*OPC?,query,General / IEEE-488.2,yes
+RESET,*RST,action / fixed setting,General / IEEE-488.2,yes
+SET_CALIBRATION_DATE,:CAL:DATE,set (needs value),General / IEEE-488.2,no
+SRE,*SRE,action / fixed setting,General / IEEE-488.2,no
+STB,*STB?,query,General / IEEE-488.2,no
+TRG,*TRG,action / fixed setting,General / IEEE-488.2,yes
+TST,*TST?,query,General / IEEE-488.2,no
+CONTROL_MARKER_SELECT_1,:MARK:SEL 1,action / fixed setting,Markers,no
+CONTROL_MARKER_SELECT_2,:MARK:SEL 2,action / fixed setting,Markers,no
+CONTROL_MARKER_SOURCE_USER,:MARK:SOUR USER,action / fixed setting,Markers,no
+CONTROL_MARKER_SOURCE_WAVE,:MARK:SOUR WAVE,action / fixed setting,Markers,no
+CONTROL_MARKER_STATE,:MARK,set (needs value),Markers,no
+CONTROL_MARKER_STATE_OFF,:MARK OFF,action / fixed setting,Markers,yes
+CONTROL_MARKER_STATE_ON,:MARK ON,action / fixed setting,Markers,yes
+CONTROL_MARKER_STATE_QUERY,:MARK?,query,Markers,no
+MARKER_DATA,:MARK:DATA,set (needs value),Markers,yes
+MARKER_DELAY_COARSE,:MARK:DEL:COAR,set (needs value),Markers,yes
+MARKER_DELAY_COARSE_DEFAULT_QUERY,:MARK:DEL:COAR DEF?,query,Markers,yes
+MARKER_DELAY_COARSE_MAXIMUM_QUERY,:MARK:DEL:COAR MAX?,query,Markers,yes
+MARKER_DELAY_COARSE_MINIMUM_QUERY,:MARK:DEL:COAR MIN?,query,Markers,yes
+MARKER_DELAY_COARSE_QUERY,:MARK:DEL:COAR?,query,Markers,no
+MARKER_DELAY_COARSE_RANGE_QUERY,:MARK:DEL:COAR RANG?,query,Markers,no
+MARKER_DELAY_FINE,:MARK:DEL:FINE,set (needs value),Markers,yes
+MARKER_DELAY_FINE_DEFAULT_QUERY,:MARK:DEL:FINE DEF?,query,Markers,yes
+MARKER_DELAY_FINE_MAXIMUM_QUERY,:MARK:DEL:FINE MAX?,query,Markers,yes
+MARKER_DELAY_FINE_MINIMUM_QUERY,:MARK:DEL:FINE MIN?,query,Markers,yes
+MARKER_DELAY_FINE_QUERY,:MARK:DEL:FINE?,query,Markers,no
+MARKER_DELAY_FINE_RANGE_QUERY,:MARK:DEL:FINE RANG?,query,Markers,no
+MARKER_FILE_DESTINATION_MEMORY,:MARK:FILE:DEST MEM,action / fixed setting,Markers,no
+MARKER_FILE_DESTINATION_QUERY,:MARK:FILE:DEST?,query,Markers,no
+MARKER_FILE_DESTINATION_SEGMENT,:MARK:FILE:DEST SEGM,action / fixed setting,Markers,no
+MARKER_FILE_LOAD,:MARK:FILE:LOAD,set (needs value),Markers,yes
+MARKER_FILE_OFFSET,:MARK:FILE:OFFS,set (needs value),Markers,no
+MARKER_FILE_PATH,:MARK:FILE,set (needs value),Markers,yes
+MARKER_FILE_STORE,:MARK:FILE:STOR,set (needs value),Markers,no
+MARKER_MEMORY,:MARK:MEM,set (needs value),Markers,no
+MARKER_SELECT,:MARK:SEL,set (needs value),Markers,yes
+MARKER_SELECT_QUERY,:MARK:SEL?,query,Markers,no
+MARKER_VOLTAGE_LEVEL,:MARK:VOLT:LEV,set (needs value),Markers,no
+MARKER_VOLTAGE_LEVEL_DEFAULT_QUERY,:MARK:VOLT:LEV DEF?,query,Markers,no
+MARKER_VOLTAGE_LEVEL_MAXIMUM_QUERY,:MARK:VOLT:LEV MAX?,query,Markers,no
+MARKER_VOLTAGE_LEVEL_MINIMUM_QUERY,:MARK:VOLT:LEV MIN?,query,Markers,no
+MARKER_VOLTAGE_LEVEL_QUERY,:MARK:VOLT:LEV?,query,Markers,no
+MARKER_VOLTAGE_LEVEL_RANGE_QUERY,:MARK:VOLT:LEV RANG?,query,Markers,no
+MARKER_VOLTAGE_OFFSET,:MARK:VOLT:OFFS,set (needs value),Markers,yes
+MARKER_VOLTAGE_OFFSET_DEFAULT_QUERY,:MARK:VOLT:OFFS DEF?,query,Markers,yes
+MARKER_VOLTAGE_OFFSET_MAXIMUM_QUERY,:MARK:VOLT:OFFS MAX?,query,Markers,yes
+MARKER_VOLTAGE_OFFSET_MINIMUM_QUERY,:MARK:VOLT:OFFS MIN?,query,Markers,yes
+MARKER_VOLTAGE_OFFSET_QUERY,:MARK:VOLT:OFFS?,query,Markers,yes
+MARKER_VOLTAGE_OFFSET_RANGE_QUERY,:MARK:VOLT:OFFS RANG?,query,Markers,no
+MARKER_VOLTAGE_PTOP,:MARK:VOLT:PTOP,set (needs value),Markers,yes
+MARKER_VOLTAGE_PTOP_DEFAULT_QUERY,:MARK:VOLT:PTOP DEF?,query,Markers,yes
+MARKER_VOLTAGE_PTOP_MAXIMUM_QUERY,:MARK:VOLT:PTOP MAX?,query,Markers,yes
+MARKER_VOLTAGE_PTOP_MINIMUM_QUERY,:MARK:VOLT:PTOP MIN?,query,Markers,yes
+MARKER_VOLTAGE_PTOP_QUERY,:MARK:VOLT:PTOP?,query,Markers,yes
+MARKER_VOLTAGE_PTOP_RANGE_QUERY,:MARK:VOLT:PTOP RANG?,query,Markers,no
+AHOP,:MOD:TYPE AHOP,action / fixed setting,Quick Start / Modulation,no
+AHOP_DWELL_MODE_FIXED,:AHOP:DWEL:MODE FIX,action / fixed setting,Quick Start / Modulation,no
+AHOP_DWELL_MODE_QUERY,:AHOP:DWEL:MODE?,query,Quick Start / Modulation,no
+AHOP_DWELL_MODE_VARIABLE,:AHOP:DWEL:MODE VAR,action / fixed setting,Quick Start / Modulation,no
+AHOP_DWELL_TIME,:AHOP:DWEL,set (needs value),Quick Start / Modulation,no
+AHOP_DWELL_TIME_QUERY,:AHOP:DWEL?,query,Quick Start / Modulation,no
+AHOP_MARKER,:AHOP:MARK,set (needs value),Quick Start / Modulation,yes
+AHOP_MARKER_QUERY,:AHOP:MARK?,query,Quick Start / Modulation,no
+AHOP_VAR_DATA,:AHOP:VAR:DATA#,set (needs value),Quick Start / Modulation,no
+AM,:MOD:TYPE AM,action / fixed setting,Quick Start / Modulation,no
+AM_DEPTH,:AM:DEPT,set (needs value),Quick Start / Modulation,yes
+AM_DEPTH_QUERY,:AM:DEPT?,query,Quick Start / Modulation,no
+AM_FREQUENCY,:AM:INT:FREQ,set (needs value),Quick Start / Modulation,no
+AM_FREQUENCY_QUERY,:AM:INT:FREQ?,query,Quick Start / Modulation,no
+AM_SHAPE_QUERY,:AM:FUNC:SHAP?,query,Quick Start / Modulation,no
+AM_SHAPE_RAMP,:AM:FUNC:SHAP RAMP,action / fixed setting,Quick Start / Modulation,no
+AM_SHAPE_SINE,:AM:FUNC:SHAP SIN,action / fixed setting,Quick Start / Modulation,no
+AM_SHAPE_SQUARE,:AM:FUNC:SHAP SQU,action / fixed setting,Quick Start / Modulation,no
+AM_SHAPE_TRIANGLE,:AM:FUNC:SHAP TRI,action / fixed setting,Quick Start / Modulation,no
+ASK,:MOD:TYPE ASK,action / fixed setting,Quick Start / Modulation,no
+ASK_BAUD,:ASK:BAUD,set (needs value),Quick Start / Modulation,no
+ASK_BAUD_QUERY,:ASK:BAUD?,query,Quick Start / Modulation,no
+ASK_DATA,:ASK:DATA #,set (needs value),Quick Start / Modulation,no
+ASK_MARKER,:ASK:MARK,set (needs value),Quick Start / Modulation,yes
+ASK_MARKER_QUERY,:ASK:MARK?,query,Quick Start / Modulation,no
+ASK_SHIFTED_AMPLITUDE,:ASK:AMPL:SHIF,set (needs value),Quick Start / Modulation,no
+ASK_SHIFTED_AMPLITUDE_QUERY,:ASK:AMPL:SHIF?,query,Quick Start / Modulation,no
+ASK_START_AMPLITUDE,:ASK:AMPL:STAR,set (needs value),Quick Start / Modulation,no
+ASK_START_AMPLITUDE_QUERY,:ASK:AMPL:STAR?,query,Quick Start / Modulation,no
+CARRIER_FREQUENCY,:MOD:CARR:FREQ,set (needs value),Quick Start / Modulation,no
+CARRIER_FREQUENCY_QUERY,:MOD:CARR:FREQ?,query,Quick Start / Modulation,no
+CHIRP,:MOD:TYPE CHIR,action / fixed setting,Quick Start / Modulation,no
+CHIRP_AMPLITUDE_DIRECTION_DOWN,:CHIR:AMPL:DIR DOWN,action / fixed setting,Quick Start / Modulation,no
+CHIRP_AMPLITUDE_DIRECTION_QUERY,:CHIR:AMPL:DIR?,query,Quick Start / Modulation,no
+CHIRP_AMPLITUDE_DIRECTION_UP,:CHIR:AMPL:DIR UP,action / fixed setting,Quick Start / Modulation,no
+CHIRP_AMPLITUDE_SHAPE_LINEAR,:CHIR:AMPL:SPAC LIN,action / fixed setting,Quick Start / Modulation,no
+CHIRP_AMPLITUDE_SHAPE_LOGARITHMIC,:CHIR:AMPL:SPAC LOG,action / fixed setting,Quick Start / Modulation,no
+CHIRP_AMPL_SPAC_QUERY,:CHIR:AMPL:SPAC?,query,Quick Start / Modulation,no
+CHIRP_AM_DEPTH,:CHIR:AMPL:DEPT,set (needs value),Quick Start / Modulation,yes
+CHIRP_AM_DEPTH_QUERY,:CHIR:AMPL:DEPT?,query,Quick Start / Modulation,no
+CHIRP_DIRECTION_DOWN,:CHIR:FREQ:DIR DOWN,action / fixed setting,Quick Start / Modulation,no
+CHIRP_DIRECTION_UP,:CHIR:FREQ:DIR UP,action / fixed setting,Quick Start / Modulation,no
+CHIRP_FREQ_SPAC_QUERY,:CHIR:FREQ:SPAC?,query,Quick Start / Modulation,no
+CHIRP_PULSE_REPETITION,:CHIR:REP,set (needs value),Quick Start / Modulation,no
+CHIRP_PULSE_REPETITION_QUERY,:CHIR:REP?,query,Quick Start / Modulation,no
+CHIRP_PULSE_WIDTH,:CHIR:WIDT,set (needs value),Quick Start / Modulation,no
+CHIRP_PULSE_WIDTH_QUERY,:CHIR:WIDT?,query,Quick Start / Modulation,no
+CHIRP_START_FREQUENCY,:CHIR:FREQ:STAR,set (needs value),Quick Start / Modulation,no
+CHIRP_START_FREQUENCY_QUERY,:CHIR:FREQ:STAR?,query,Quick Start / Modulation,no
+CHIRP_STOP_FREQUENCY,:CHIR:FREQ:STOP,set (needs value),Quick Start / Modulation,no
+CHIRP_STOP_FREQUENCY_QUERY,:CHIR:FREQ:STOP?,query,Quick Start / Modulation,no
+CHIRP_TYPE_LINEAR,:CHIR:FREQ:SPAC LIN,action / fixed setting,Quick Start / Modulation,no
+CHIRP_TYPE_LOGARITHMIC,:CHIR:FREQ:SPAC LOG,action / fixed setting,Quick Start / Modulation,no
+CHIR_FREQ_DIR_QUERY,:CHIR:FREQ:DIR?,query,Quick Start / Modulation,no
+FHOP,:MOD:TYPE FHOP,action / fixed setting,Quick Start / Modulation,no
+FHOP_DWELL_MODE_FIXED,:FHOP:DWEL:MODE FIX,action / fixed setting,Quick Start / Modulation,no
+FHOP_DWELL_MODE_QUERY,:FHOP:DWEL:MODE?,query,Quick Start / Modulation,no
+FHOP_DWELL_MODE_VARIABLE,:FHOP:DWEL:MODE VAR,action / fixed setting,Quick Start / Modulation,no
+FHOP_DWELL_TIME,:FHOP:DWEL,set (needs value),Quick Start / Modulation,no
+FHOP_DWELL_TIME_QUERY,:FHOP:DWEL?,query,Quick Start / Modulation,no
+FHOP_MARKER,:FHOP:MARK,set (needs value),Quick Start / Modulation,yes
+FHOP_MARKER_QUERY,:FHOP:MARK?,query,Quick Start / Modulation,no
+FHOP_VAR_DATA,:FHOP:VAR:DATA#,set (needs value),Quick Start / Modulation,no
+FM,:MOD:TYPE FM,action / fixed setting,Quick Start / Modulation,no
+FM_DEVIATION,:FM:DEV,set (needs value),Quick Start / Modulation,no
+FM_DEVIATION_QUERY,:FM:DEV?,query,Quick Start / Modulation,no
+FM_FREQUENCY,:FM:FREQ,set (needs value),Quick Start / Modulation,no
+FM_FREQUENCY_QUERY,:FM:FREQ?,query,Quick Start / Modulation,no
+FM_MARKER,:FM:MARK:FREQ,set (needs value),Quick Start / Modulation,no
+FM_MARKER_QUERY,:FM:MARK:FREQ?,query,Quick Start / Modulation,no
+FM_SHAPE_QUERY,:FM:FUNC:SHAP?,query,Quick Start / Modulation,no
+FM_SHAPE_RAMP,:FM:FUNC:SHAP RAMP,action / fixed setting,Quick Start / Modulation,no
+FM_SHAPE_SINE,:FM:FUNC:SHAP SIN,action / fixed setting,Quick Start / Modulation,no
+FM_SHAPE_SQUARE,:FM:FUNC:SHAP SQU,action / fixed setting,Quick Start / Modulation,no
+FM_SHAPE_TRIANGLE,:FM:FUNC:SHAP TRI,action / fixed setting,Quick Start / Modulation,no
+FSK,:MOD:TYPE FSK,action / fixed setting,Quick Start / Modulation,no
+FSK_BAUD,:FSK:BAUD,set (needs value),Quick Start / Modulation,no
+FSK_BAUD_QUERY,:FSK:BAUD?,query,Quick Start / Modulation,no
+FSK_DATA,:FSK:DATA #,set (needs value),Quick Start / Modulation,no
+FSK_MARKER,:FSK:MARK,set (needs value),Quick Start / Modulation,yes
+FSK_MARKER_QUERY,:FSK:MARK?,query,Quick Start / Modulation,no
+FSK_SHIFTED_FREQUENCY,:FSK:FREQ:SHIF,set (needs value),Quick Start / Modulation,no
+FSK_SHIFTED_FREQUENCY_QUERY,:FSK:FREQ:SHIF?,query,Quick Start / Modulation,no
+MODULATION_OFF,:MOD:TYPE OFF,action / fixed setting,Quick Start / Modulation,no
+MODULATION_TYPE_QUERY,:MOD:TYPE?,query,Quick Start / Modulation,no
+PSK,:MOD:TYPE PSK,action / fixed setting,Quick Start / Modulation,yes
+PSK_BAUD,:PSK:BAUD,set (needs value),Quick Start / Modulation,no
+PSK_BAUD_QUERY,:PSK:BAUD?,query,Quick Start / Modulation,no
+PSK_CONTROL_OFF,:PSK:CARR:STAT OFF,action / fixed setting,Quick Start / Modulation,no
+PSK_CONTROL_ON,:PSK:CARR:STAT ON,action / fixed setting,Quick Start / Modulation,no
+PSK_CONTROL_QUERY,:PSK:CARR:STAT?,query,Quick Start / Modulation,no
+PSK_DATA,:PSK:DATA#,set (needs value),Quick Start / Modulation,no
+PSK_MARKER,:PSK:MARK,set (needs value),Quick Start / Modulation,yes
+PSK_MARKER_QUERY,:PSK:MARK?,query,Quick Start / Modulation,no
+PSK_SHIFTED_PHASE,:PSK:PHAS:SHIF,set (needs value),Quick Start / Modulation,yes
+PSK_SHIFTED_PHASE_QUERY,:PSK:PHAS:SHIF?,query,Quick Start / Modulation,no
+PSK_START_PHASE,:PSK:PHAS:STAR,set (needs value),Quick Start / Modulation,yes
+PSK_START_PHASE_QUERY,:PSK:PHAS:STAR?,query,Quick Start / Modulation,no
+PSK_TYPE_16PSK,:PSK:TYPE 16PSK,action / fixed setting,Quick Start / Modulation,no
+PSK_TYPE_8PSK,:PSK:TYPE 8PSK,action / fixed setting,Quick Start / Modulation,no
+PSK_TYPE_BPSK,:PSK:TYPE BPSK,action / fixed setting,Quick Start / Modulation,no
+PSK_TYPE_OQPSK,:PSK:TYPE OQPSK,action / fixed setting,Quick Start / Modulation,no
+PSK_TYPE_PI_4DQPSK,:PSK:TYPE DQPSK,action / fixed setting,Quick Start / Modulation,no
+PSK_TYPE_PSK,:PSK:TYPE PSK,action / fixed setting,Quick Start / Modulation,no
+PSK_TYPE_QPSK,:PSK:TYPE QPSK,action / fixed setting,Quick Start / Modulation,no
+PSK_TYPE_QUERY,:PSK:TYPE?,query,Quick Start / Modulation,no
+PSK_TYPE_USER,:PSK:TYPE USER,action / fixed setting,Quick Start / Modulation,no
+PSK_USER_DATA,:PSK:USER:DATA#,set (needs value),Quick Start / Modulation,no
+QAM,:MOD:TYPE QAM,action / fixed setting,Quick Start / Modulation,no
+QAM_BAUD,:QAM:BAUD,set (needs value),Quick Start / Modulation,no
+QAM_BAUD_QUERY,:QAM:BAUD?,query,Quick Start / Modulation,no
+QAM_CONTROL_OFF,:QAM:CARR:STAT OFF,action / fixed setting,Quick Start / Modulation,no
+QAM_CONTROL_ON,:QAM:CARR:STAT ON,action / fixed setting,Quick Start / Modulation,no
+QAM_CONTROL_QUERY,:QAM:CARR:STAT?,query,Quick Start / Modulation,no
+QAM_DATA,:QAM:DATA#,set (needs value),Quick Start / Modulation,no
+QAM_MARKER,:QAM:MARK,set (needs value),Quick Start / Modulation,yes
+QAM_MARKER_QUERY,:QAM:MARK?,query,Quick Start / Modulation,no
+QAM_TYPE_16QAM,:QAM:TYPE 16QAM,action / fixed setting,Quick Start / Modulation,no
+QAM_TYPE_256QAM,:QAM:TYPE 256QAM,action / fixed setting,Quick Start / Modulation,no
+QAM_TYPE_64QAM,:QAM:TYPE 64QAM,action / fixed setting,Quick Start / Modulation,no
+QAM_TYPE_QUERY,:QAM:TYPE?,query,Quick Start / Modulation,no
+QAM_TYPE_USER,:QAM:TYPE USER,action / fixed setting,Quick Start / Modulation,no
+QAM_USER_DATA,:QAM:USER:DATA#,set (needs value),Quick Start / Modulation,no
+SWEEP,:MOD:TYPE SWE,action / fixed setting,Quick Start / Modulation,no
+SWEEP_DIRECTION_DOWN,:SWE:DIR DOWN,action / fixed setting,Quick Start / Modulation,no
+SWEEP_DIRECTION_QUERY,:SWE:DIR?,query,Quick Start / Modulation,no
+SWEEP_DIRECTION_UP,:SWE:DIR UP,action / fixed setting,Quick Start / Modulation,no
+SWEEP_MARKER,:SWE:MARK:FREQ,set (needs value),Quick Start / Modulation,no
+SWEEP_MARKER_QUERY,:SWE:MARK:FREQ?,query,Quick Start / Modulation,no
+SWEEP_START_FREQUENCY,:SWE:FREQ:STAR,set (needs value),Quick Start / Modulation,no
+SWEEP_START_FREQUENCY_QUERY,:SWE:FREQ:STAR?,query,Quick Start / Modulation,no
+SWEEP_STOP_FREQUENCY,:SWE:FREQ:STOP,set (needs value),Quick Start / Modulation,no
+SWEEP_STOP_FREQUENCY_QUERY,:SWE:FREQ:STOP?,query,Quick Start / Modulation,no
+SWEEP_TIME,:SWE:TIME,set (needs value),Quick Start / Modulation,no
+SWEEP_TIME_QUERY,:SWE:TIME?,query,Quick Start / Modulation,no
+SWEEP_TYPE_LINEAR,:SWE:SPAC LIN,action / fixed setting,Quick Start / Modulation,no
+SWEEP_TYPE_LOGARITHMIC,:SWE:SPAC LOG,action / fixed setting,Quick Start / Modulation,no
+SWEEP_TYPE_QUERY,:SWE:SPAC?,query,Quick Start / Modulation,no
+PATTERN_LEVEL_QUERY,:PATT:LEV?,query,Quick Start / Pattern,no
+PATTERN_MODE,:FUNC:MODE PATT,action / fixed setting,Quick Start / Pattern,no
+PATTERN_MODE_QUERY,:PATT:MODE?,query,Quick Start / Pattern,no
+PATTERN_PRBS11,:PATT:TYPE PRBS11,action / fixed setting,Quick Start / Pattern,no
+PATTERN_PRBS15,:PATT:TYPE PRBS15,action / fixed setting,Quick Start / Pattern,no
+PATTERN_PRBS23,:PATT:TYPE PRBS23,action / fixed setting,Quick Start / Pattern,no
+PATTERN_PRBS31,:PATT:TYPE PRBS31,action / fixed setting,Quick Start / Pattern,no
+PATTERN_PRBS7,:PATT:TYPE PRBS7,action / fixed setting,Quick Start / Pattern,no
+PATTERN_PRBS9,:PATT:TYPE PRBS9,action / fixed setting,Quick Start / Pattern,no
+PATTERN_TYPE_QUERY,:PATT:TYPE?,query,Quick Start / Pattern,no
+PATTERN_USER,:PATT:TYPE USER,action / fixed setting,Quick Start / Pattern,no
+PULSE_BAUD,:PATT:BAUD,set (needs value),Quick Start / Pulse,no
+PULSE_BAUD_QUERY,:PATT:BAUD?,query,Quick Start / Pulse,no
+PULSE_COMPOSER,:PATT:MODE COMP,action / fixed setting,Quick Start / Pulse,no
+PULSE_COMPOSER_FAST_DATA,:PATT:COMP:FAST:DATA#,set (needs value),Quick Start / Pulse,no
+PULSE_COMPOSER_LINEAR_DATA,:PATT:COMP:LIN:DATA#,set (needs value),Quick Start / Pulse,no
+PULSE_COMPOSER_LINEAR_START,:PATT:COMP:LIN:STAR,set (needs value),Quick Start / Pulse,no
+PULSE_COMPOSER_LINEAR_START_QUERY,:PATT:COMP:LIN:STAR?,query,Quick Start / Pulse,no
+PULSE_COMPOSER_TRANSITION_TYPE_FAST,:PATT:COMP:TRAN:TYPE FAST,action / fixed setting,Quick Start / Pulse,no
+PULSE_COMPOSER_TRANSITION_TYPE_LINEAR,:PATT:COMP:TRAN:TYPE LIN,action / fixed setting,Quick Start / Pulse,no
+PULSE_COMPOSER_TRANSITION_TYPE_QUERY,:PATT:COMP:TRAN:TYPE?,query,Quick Start / Pulse,no
+PULSE_CONF_QUERY,:PULS:CONF?,query,Quick Start / Pulse,no
+PULSE_DESIGN_UNIT_PERCENT,:PULS:CONF PERC,action / fixed setting,Quick Start / Pulse,no
+PULSE_DESIGN_UNIT_TIME,:PULS:CONF TIME,set (needs value),Quick Start / Pulse,no
+PULSE_HIGH_LEVEL,:PULS:LEV:HIGH,set (needs value),Quick Start / Pulse,no
+PULSE_HIGH_LEVEL_QUERY,:PULS:LEV:HIGH?,query,Quick Start / Pulse,no
+PULSE_LEADING_EDGE_SECONDS,:PULS:TRAN:LEAD,set (needs value),Quick Start / Pulse,no
+PULSE_LEADING_EDGE_SECONDS_QUERY,:PULS:TRAN:LEAD?,query,Quick Start / Pulse,no
+PULSE_LENGTH,:PATT:LENG,set (needs value),Quick Start / Pulse,no
+PULSE_LENGTH_QUERY,:PATT:LENG?,query,Quick Start / Pulse,no
+PULSE_LEVEL_CONTROL_AMPLITUDE_OFFSET,:PULS:LEV AOFF,action / fixed setting,Quick Start / Pulse,no
+PULSE_LEVEL_CONTROL_HIGH_LOW,:PULS:LEV HLOW,action / fixed setting,Quick Start / Pulse,no
+PULSE_LEVEL_CONTROL_NEGATIVE,:PULS:LEV NEG,action / fixed setting,Quick Start / Pulse,no
+PULSE_LEVEL_CONTROL_POSITIVE,:PULS:LEV POS,action / fixed setting,Quick Start / Pulse,no
+PULSE_LEVEL_CONTROL_QUERY,:PULS:LEV?,query,Quick Start / Pulse,no
+PULSE_LOW_LEVEL,:PULS:LEV:LOW,set (needs value),Quick Start / Pulse,no
+PULSE_LOW_LEVEL_QUERY,:PULS:LEV:LOW?,query,Quick Start / Pulse,no
+PULSE_MODE,:FUNC:MODE PULS,action / fixed setting,Quick Start / Pulse,no
+PULSE_MODE_DELAYED,:PULS:MODE DEL,action / fixed setting,Quick Start / Pulse,no
+PULSE_MODE_DOUBLE,:PULS:MODE DOUB,action / fixed setting,Quick Start / Pulse,no
+PULSE_MODE_QUERY,:PULS:MODE?,query,Quick Start / Pulse,no
+PULSE_MODE_SINGLE,:PULS:MODE SING,action / fixed setting,Quick Start / Pulse,no
+PULSE_PATTERN,:PATT:MODE PRBS,action / fixed setting,Quick Start / Pulse,no
+PULSE_PATTERN_HIGH_LEVEL,:PATT:LEV:HIGH,set (needs value),Quick Start / Pulse,no
+PULSE_PATTERN_HIGH_LEVEL_QUERY,:PATT:LEV:HIGH?,query,Quick Start / Pulse,no
+PULSE_PATTERN_LOOPS,:PATT:LOOP,set (needs value),Quick Start / Pulse,yes
+PULSE_PATTERN_LOOPS_QUERY,:PATT:LOOP?,query,Quick Start / Pulse,no
+PULSE_PATTERN_LOW_LEVEL,:PATT:LEV:LOW,set (needs value),Quick Start / Pulse,no
+PULSE_PATTERN_LOW_LEVEL_QUERY,:PATT:LEV:LOW?,query,Quick Start / Pulse,no
+PULSE_PERIOD,:PULS:PER,set (needs value),Quick Start / Pulse,no
+PULSE_PERIOD_QUERY,:PULS:PER?,query,Quick Start / Pulse,no
+PULSE_POLARITY_COMPLEMENT,:PULS:POL COMP,action / fixed setting,Quick Start / Pulse,no
+PULSE_POLARITY_INVERTED,:PULS:POL INV,action / fixed setting,Quick Start / Pulse,no
+PULSE_POLARITY_NORMAL,:PULS:POL NORM,action / fixed setting,Quick Start / Pulse,no
+PULSE_POLARITY_QUERY,:PULS:POL?,query,Quick Start / Pulse,no
+PULSE_PREAMBLE,:PATT:PRE,set (needs value),Quick Start / Pulse,no
+PULSE_PREAMBLE_QUERY,:PATT:PRE?,query,Quick Start / Pulse,no
+PULSE_TRAILING_EDGE_PERCENTS,:PULS:TRAN:TRA:PERC,set (needs value),Quick Start / Pulse,yes
+PULSE_TRAILING_EDGE_PERCENTS_QUERY,:PULS:TRAN:TRA:PERC?,query,Quick Start / Pulse,no
+PULSE_TRAILING_EDGE_SECONDS,:PULS:TRAN:TRA,set (needs value),Quick Start / Pulse,no
+PULSE_TRAILING_EDGE_SECONDS_QUERY,:PULS:TRAN:TRA?,query,Quick Start / Pulse,no
+PULSE_TRANSITION_FAST,:PULS:TRAN:STAT FAST,action / fixed setting,Quick Start / Pulse,no
+PULSE_TRANSITION_LINEAR,:PULS:TRAN:STAT LIN,action / fixed setting,Quick Start / Pulse,no
+PULSE_TRANSITION_QUERY,:PULS:TRAN:STAT?,query,Quick Start / Pulse,no
+PULSE_TRANSITION_SYMMETRICAL,:PULS:TRAN:STAT SYMM,action / fixed setting,Quick Start / Pulse,no
+PULSE_WIDTH,:PULS:WIDT,set (needs value),Quick Start / Pulse,no
+PULSE_WIDTH_QUERY,:PULS:WIDT?,query,Quick Start / Pulse,no
+DC,:FUNC:SHAP DC,action / fixed setting,Quick Start / Standard,yes
+DC_LEVEL,:DC,set (needs value),Quick Start / Standard,no
+DC_LEVEL_QUERY,:DC?,query,Quick Start / Standard,no
+EXPONENTIAL,:FUNC:SHAP EXP,action / fixed setting,Quick Start / Standard,no
+EXPONENTIAL_EXPONENT,:EXP:EXP,set (needs value),Quick Start / Standard,yes
+EXPONENTIAL_EXPONENT_QUERY,:EXP:EXP?,query,Quick Start / Standard,no
+FUNC_SHAP_QUERY,:FUNC:SHAP?,query,Quick Start / Standard,no
+GAUSSIAN,:FUNC:SHAP GAUS,action / fixed setting,Quick Start / Standard,no
+GAUSSIAN_EXPONENT,:GAUS:EXP,set (needs value),Quick Start / Standard,yes
+GAUSSIAN_EXPONENT_QUERY,:GAUS:EXP?,query,Quick Start / Standard,no
+NOISE,:FUNC:SHAP NOIS,action / fixed setting,Quick Start / Standard,no
+RAMP,:FUNC:SHAP RAMP,action / fixed setting,Quick Start / Standard,no
+RAMP_DELAY,:RAMP:DEL,set (needs value),Quick Start / Standard,yes
+RAMP_DELAY_QUERY,:RAMP:DEL?,query,Quick Start / Standard,no
+RAMP_FALL,:RAMP:TRAN:TRA,set (needs value),Quick Start / Standard,yes
+RAMP_FALL_QUERY,:RAMP:TRAN:TRA?,query,Quick Start / Standard,no
+RAMP_RISE,:RAMP:TRAN:LEAD,set (needs value),Quick Start / Standard,yes
+RAMP_RISE_QUERY,:RAMP:TRAN:LEAD?,query,Quick Start / Standard,no
+SINC,:FUNC:SHAP SINC,action / fixed setting,Quick Start / Standard,no
+SINC_CYCLES,:SINC:NCYC,set (needs value),Quick Start / Standard,yes
+SINC_CYCLES_QUERY,:SINC:NCYC?,query,Quick Start / Standard,no
+SINE,:FUNC:SHAP SIN,action / fixed setting,Quick Start / Standard,no
+SINE_PHASE,:SIN:PHAS,set (needs value),Quick Start / Standard,yes
+SINE_PHASE_QUERY,:SIN:PHAS?,query,Quick Start / Standard,no
+SQUARE,:FUNC:SHAP SQU,action / fixed setting,Quick Start / Standard,no
+SQUARE_DUTY_CYCLE,:SQU:DCYC,set (needs value),Quick Start / Standard,yes
+SQUARE_DUTY_CYCLE_QUERY,:SQU:DCYC?,query,Quick Start / Standard,no
+STANDARD_AMPLITUDE,:VOLT,set (needs value),Quick Start / Standard,yes
+STANDARD_AMPLITUDE_QUERY,:VOLT?,query,Quick Start / Standard,no
+STANDARD_FREQUENCY,:FREQ,set (needs value),Quick Start / Standard,no
+STANDARD_FREQUENCY_QUERY,:FREQ?,query,Quick Start / Standard,no
+STANDARD_MODE,:FUNC:MODE FIX,action / fixed setting,Quick Start / Standard,no
+TRIANGLE,:FUNC:SHAP TRI,action / fixed setting,Quick Start / Standard,no
+TRIANGLE_PHASE,:TRI:PHAS,set (needs value),Quick Start / Standard,yes
+TRIANGLE_PHASE_QUERY,:TRI:PHAS?,query,Quick Start / Standard,no
+SCENARIO_DATA,:SCEN:DATA,set (needs value),Scenario,no
+SCENARIO_DEFINE,:SCEN:DEF,set (needs value),Scenario,no
+SCENARIO_FILE_LOAD,:SCEN:FILE:LOAD,set (needs value),Scenario,no
+SCENARIO_FILE_OFFSET,:SCEN:FILE:OFFS,set (needs value),Scenario,no
+SCENARIO_FILE_PATH,:SCEN:FILE,set (needs value),Scenario,no
+SCENARIO_FILE_STORE,:SCEN:FILE:STOR,set (needs value),Scenario,no
+SCENARIO_ZERO,:SCEN:ZERO,set (needs value),Scenario,no
+SCENARIO_ZERO_ALL,:SCEN:ZERO:ALL,action / fixed setting,Scenario,no
+ADVANCED_SCLK,:FREQ:RAST,set (needs value),System / Clocks,yes
+ADVANCED_SCLK_DEFAULT_QUERY,:FREQ:RAST DEF?,query,System / Clocks,yes
+ADVANCED_SCLK_MAXIMUM_QUERY,:FREQ:RAST MAX?,query,System / Clocks,yes
+ADVANCED_SCLK_MINIMUM_QUERY,:FREQ:RAST MIN?,query,System / Clocks,yes
+ADVANCED_SCLK_QUERY,:FREQ:RAST?,query,System / Clocks,yes
+ADVANCED_SCLK_RANGE_QUERY,:FREQ:RAST RANG?,query,System / Clocks,no
+CLOCK_EXT,:FREQ:RAST:SOUR EXT,action / fixed setting,System / Clocks,yes
+CLOCK_INT,:FREQ:RAST:SOUR INT,action / fixed setting,System / Clocks,yes
+CLOCK_OUTPUT_OFF,:FREQ:OUTP OFF,action / fixed setting,System / Clocks,yes
+CLOCK_OUTPUT_ON,:FREQ:OUTP ON,action / fixed setting,System / Clocks,yes
+CLOCK_OUTPUT_QUERY,:FREQ:OUTP?,query,System / Clocks,no
+CLOCK_QUERY,:FREQ:RAST:SOUR?,query,System / Clocks,no
+INTERPOLATION_NONE,:INT NONE,action / fixed setting,System / Clocks,no
+INTERPOLATION_QUERY,:INT?,query,System / Clocks,yes
+INTERPOLATION_X2,:INT X2,action / fixed setting,System / Clocks,no
+INTERPOLATION_X4,:INT X4,action / fixed setting,System / Clocks,no
+INTERPOLATION_X8,:INT X8,action / fixed setting,System / Clocks,no
+REF_CLOCK_EXT,:ROSC:SOUR EXT,action / fixed setting,System / Clocks,yes
+REF_CLOCK_EXT_FREQ,:ROSC:EXT:FREQ,set (needs value),System / Clocks,no
+REF_CLOCK_EXT_FREQ_100M,:ROSC:EXT:FREQ 100M,action / fixed setting,System / Clocks,yes
+REF_CLOCK_EXT_FREQ_10M,:ROSC:EXT:FREQ 10M,action / fixed setting,System / Clocks,yes
+REF_CLOCK_EXT_FREQ_20M,:ROSC:EXT:FREQ 20M,action / fixed setting,System / Clocks,no
+REF_CLOCK_EXT_FREQ_50M,:ROSC:EXT:FREQ 50M,action / fixed setting,System / Clocks,no
+REF_CLOCK_EXT_FREQ_QUERY,:ROSC:EXT:FREQ?,query,System / Clocks,no
+REF_CLOCK_INT,:ROSC:SOUR INT,action / fixed setting,System / Clocks,yes
+REF_CLOCK_QUERY,:ROSC:SOUR?,query,System / Clocks,no
+SAMPLING_MODE_NRTZ,:OUTP:SAMP:FORM NRTZ,action / fixed setting,System / Clocks,no
+SAMPLING_MODE_NRZ,:OUTP:SAMP:FORM NRZ,action / fixed setting,System / Clocks,no
+SAMPLING_MODE_QUERY,:OUTP:SAMP:FORM?,query,System / Clocks,no
+SAMPLING_MODE_RF,:OUTP:SAMP:FORM RF,action / fixed setting,System / Clocks,no
+SAMPLING_MODE_RTZ,:OUTP:SAMP:FORM RTZ,action / fixed setting,System / Clocks,no
+SCLK_FEED_COMMON,:INST:COUP:STAT ON,action / fixed setting,System / Clocks,no
+SCLK_FEED_QUERY,:INST:COUP:STAT?,query,System / Clocks,no
+SCLK_FEED_SEPARATE,:INST:COUP:STAT OFF,action / fixed setting,System / Clocks,no
+CALIBRATION_DATE,:SYST:INF:CAL?,query,System / Info,yes
+CALIBRATION_RESTORE_ALL,:CAL:REST ALL,action / fixed setting,System / Info,no
+CALIBRATION_RESTORE_CURRENT,:CAL:REST CUR,action / fixed setting,System / Info,no
+CALIBRATION_SETUP,:CAL:SET,set (needs value),System / Info,no
+CALIBRATION_STORE_ALL,:CAL:STOR ALL,action / fixed setting,System / Info,no
+CALIBRATION_STORE_CURRENT,:CAL:STOR CUR,action / fixed setting,System / Info,no
+CALIBRATION_VALUE,:CAL:VAL,set (needs value),System / Info,no
+IDN,*IDN?,query,System / Info,no
+MB_FPGA_REV,:SYST:INF:FIRM:DATE?,query,System / Info,no
+MODEL,:SYST:INF:MOD?,query,System / Info,no
+OPT,*OPT?,query,System / Info,yes
+SERIAL,:SYST:INF:SER?,query,System / Info,yes
+SW_VERSION_DATE,:SYST:INF:HARD:FPGA:REV?,query,System / Info,no
+SYSTEM_ERROR,:SYST:ERR?,query,System / Info,yes
+SYSTEM_FILE,:SYST:FILE,set (needs value),System / Info,no
+SYSTEM_FILE_CATALOG_QUERY,:SYST:FILE:CAT?,query,System / Info,no
+SYSTEM_FILE_DELETE,:SYST:FILE:DEL,set (needs value),System / Info,no
+SYSTEM_FILE_SIZE,:SYST:FILE:SIZE?,query,System / Info,no
+SYSTEM_HIGHEST_TEMPERATURE_QUERY,:SYST:HTP?,query,System / Info,no
+SYSTEM_INFORMATION_DAC_QUERY,:SYST:INF:DAC?,query,System / Info,no
+SYSTEM_INFORMATION_FIRMWARE_SVN_QUERY,:SYST:INF:FIRM:SVN?,query,System / Info,yes
+SYSTEM_INFORMATION_FIRMWARE_VERSION_QUERY,:SYST:INF:FIRM:VERS?,query,System / Info,no
+SYSTEM_INFORMATION_FPGA_DATE,:SYST:INF:FPGA:DATE?,query,System / Info,no
+SYSTEM_INFORMATION_FPGA_SVN,:SYST:INF:FPGA:SVN?,query,System / Info,no
+SYSTEM_INFORMATION_FPGA_VERSION,:SYST:INF:FPGA:VERS?,query,System / Info,yes
+SYSTEM_INFORMATION_HARDWARE_QUERY,:SYST:INF:HARD?,query,System / Info,yes
+SYSTEM_INFORMATION_REGISTERS_QUERY,:SYST:INF:REG?,query,System / Info,yes
+SYSTEM_INFORMATION_SCPI_VERSION_QUERY,:SYST:INF:SCPI:VERS?,query,System / Info,yes
+SYSTEM_INFORMATION_SLOT_QUERY,:SYST:INF:SLOT?,query,System / Info,no
+SYSTEM_LOG_LEVEL,:SYST:LOG,set (needs value),System / Info,yes
+SYSTEM_LOWEST_TEMPERATURE_QUERY,:SYST:LTP?,query,System / Info,no
+SYSTEM_TEMPERATURE_QUERY,:SYST:TEMP?,query,System / Info,yes
+SYSTEM_VCC_AUXILIARY_QUERY,:SYST:VAUX?,query,System / Info,no
+SYSTEM_VCC_INTERNAL_QUERY,:SYST:VINT?,query,System / Info,no
+VERSION,:SYST:VERS?,query,System / Info,no
