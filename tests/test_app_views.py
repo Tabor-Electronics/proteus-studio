@@ -9,7 +9,8 @@ QtWidgets = pytest.importorskip("PySide6.QtWidgets")
 
 from types import SimpleNamespace as NS
 
-from proteus_studio import rf
+from proteus_driver import rf
+
 from proteus_studio.ai import assistant as ai_mod
 
 

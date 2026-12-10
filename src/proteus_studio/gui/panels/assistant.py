@@ -19,7 +19,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from ... import rf
+from proteus_studio import tx_state
 
 TITLE = "AI assistant"
 ORDER = 80
@@ -48,7 +48,7 @@ class _Worker(QObject):
 
 
 def is_simulator(inst) -> bool:
-    from ...transport.simulated import SimulatedTransport
+    from proteus_driver.transport.simulated import SimulatedTransport
     return isinstance(getattr(inst.t, "_t", inst.t), SimulatedTransport)
 
 
@@ -128,11 +128,11 @@ class Panel(QWidget):
         self.out.appendPlainText(f"\n>{where} {text}\n…")
         w = _Worker(inst, context + text, self.dry.isChecked(), self.provider.currentText().lower())
         self._workers.add(w)
-        rf.notify_tx("ai_start")                  # RX tabs pause while the AI works
+        tx_state.notify_tx("ai_start")                  # RX tabs pause while the AI works
 
         def finished(reply, log, timing, w=w):
             self._workers.discard(w)
-            rf.notify_tx("ai_done")               # the RX tab that suits the new signal runs
+            tx_state.notify_tx("ai_done")               # the RX tab that suits the new signal runs
             self._show(reply, log, timing)
             if on_reply:
                 on_reply(reply)

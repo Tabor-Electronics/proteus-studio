@@ -12,6 +12,11 @@ import threading
 import time
 
 import numpy as np
+from proteus_driver import rf
+from proteus_driver.analog import ANALOG, analyze_analog
+from proteus_driver.modulation import FILTERS, MODULATIONS
+from proteus_driver.pulse import analyze_pulse
+from proteus_driver.vsa import analyze, spectrum
 from PySide6.QtCore import QThread, QTimer, Signal
 from PySide6.QtWidgets import (
     QComboBox,
@@ -26,11 +31,8 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from ... import rf
-from ...analog import ANALOG, analyze_analog
-from ...modulation import FILTERS, MODULATIONS
-from ...pulse import analyze_pulse
-from ...vsa import analyze, spectrum
+from proteus_studio import tx_state
+
 from .. import rate, theme, threads
 from ..fmt import eng
 from ..follow import FollowAI
@@ -99,7 +101,7 @@ class _Capture(QThread):
         try:
             if c["mode"] == MODES[0]:
                 frame["vsa"] = analyze(iq, rate, c["mod"], c["srate"], c["filter"], c["alpha"], self.rx.cf,
-                                       ref_symbols=rf.tx_symbols(c["mod"], c["srate"]))
+                                       ref_symbols=tx_state.tx_symbols(c["mod"], c["srate"]))
             elif c["mode"] == MODES[2]:
                 frame["analog"] = analyze_analog(iq, rate, c["analog"])
                 frame["spec"] = spectrum(iq, rate, self.rx.cf)
@@ -250,7 +252,7 @@ class Panel(FollowAI, QWidget):
             self.start(False)
 
     def match_tx(self):
-        tx = rf.LAST_TX
+        tx = tx_state.LAST_TX
         if not tx:
             self.status.setText("Play something on TX: VSG first")
             return

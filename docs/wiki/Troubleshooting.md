@@ -21,7 +21,7 @@ so a failure names the command: *"the instrument rejected :SOUR:INT NONE: …"*.
   So the sample size is not taken from it for known models.
 - A 1 GHz CW and a 16QAM at 2.2 GHz were measured correctly through the DDC.
 
-[WDS notes](../WDS_NOTES.md) keeps the full list of what is still to be checked on hardware,
+The [proteus-driver hardware notes](https://tabor-electronics.github.io/proteus-driver/wds-notes/) keep the full list of what is still to be checked on hardware,
 including the 8-bit P908x models.
 
 ## Common questions

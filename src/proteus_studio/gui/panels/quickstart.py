@@ -10,6 +10,9 @@ import time
 
 import numpy as np
 import pyqtgraph as pg
+from proteus_driver import afg
+from proteus_driver import standard_waves as sw
+from proteus_driver.waveplan import GRANULARITY, best_length_cycles
 from PySide6.QtCore import QObject, QTimer, Signal
 from PySide6.QtWidgets import (
     QComboBox,
@@ -23,9 +26,8 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from ... import afg, rf
-from ... import standard_waves as sw
-from ...waveplan import GRANULARITY, best_length_cycles
+from proteus_studio import tx_state
+
 from .. import theme
 from ..fmt import eng
 from ..impair_dialog import ImpairmentsRow
@@ -151,7 +153,7 @@ class Panel(QWidget):
         self._mode_changed(self.set_by.currentText())
         self._echo = _AiEcho()
         self._echo.changed.connect(self._from_ai)
-        rf.TX_LISTENERS.append(self._echo.changed.emit)
+        tx_state.TX_LISTENERS.append(self._echo.changed.emit)
 
     # ---- settings logic -------------------------------------------------------------
     def _by_freq(self) -> bool:
@@ -299,8 +301,8 @@ class Panel(QWidget):
             info = afg.play(p, self.ch.value(), shape, self.fs.value() * 1e9, self.length.value(),
                             self.cycles.value(), self._kwargs(), impairments=self.impair.values)
             p.check_errors()
-            rf.LAST_QUICKSTART.clear()
-            rf.LAST_QUICKSTART.update(info, t=time.monotonic(), source="tab",
+            tx_state.LAST_QUICKSTART.clear()
+            tx_state.LAST_QUICKSTART.update(info, t=time.monotonic(), source="tab",
                                       requested_freq=self.freq.value() * 1e6 if self._by_freq() else None)
             what = self.result.text().split("\n")[1 if self._by_freq() else 0].split("  ·")[0]
             what = " ".join(what.split())
@@ -314,7 +316,7 @@ class Panel(QWidget):
         """The AI played a waveform through the AFG: show its settings here."""
         if kind != "afg":
             return
-        q = rf.LAST_QUICKSTART
+        q = tx_state.LAST_QUICKSTART
         widgets = (self.ch, self.fs, self.shape, self.set_by, self.freq, self.length, self.cycles, self.param)
         for w in widgets:
             w.blockSignals(True)

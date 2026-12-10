@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import threading
 
+from proteus_driver.transport import discovery
 from PySide6.QtCore import QObject, Qt, QThread, Signal
 from PySide6.QtWidgets import (
     QDialog,
@@ -14,8 +15,6 @@ from PySide6.QtWidgets import (
     QPushButton,
     QVBoxLayout,
 )
-
-from ..transport import discovery
 
 # Scan threads still winding down after their dialog closed. Keeping a reference here
 # stops Qt destroying a running thread (which aborts the whole app).

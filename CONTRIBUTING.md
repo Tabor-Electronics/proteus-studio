@@ -2,17 +2,20 @@
 
 ## Adding a feature
 
-1. **Find the commands.** Search `docs/scpi_map.csv`, or run `CMD.search("NCO")` in Python.
-2. **Add API methods** in `instrument.py`, or in a new module for a large area such as `digitizer.py`.
-   Use the WDS key (`self.inst.run("NCO_CARRIER_FREQUENCY1", f)`), not a raw SCPI string, so the mapping stays in one place.
-3. **Add a test** in `tests/` that runs against the simulator. Extend `SimulatedTransport` if you need a smarter fake.
-4. **Optionally add a GUI panel:** a new file in `gui/panels/` that defines `TITLE`, `ORDER` and `Panel(QWidget)`.
-   `channel.py` is a good template. Panels must only call the API, never the transport.
-5. Run `ruff check . && pytest`, then open a pull request.
+Instrument code (SCPI, playback, capture, signal maths) lives in
+[proteus-driver](https://github.com/Tabor-Electronics/proteus-driver); add it there first, with
+its tests, then use it from here.
+
+1. **Add a GUI panel or extend one:** a file in `gui/panels/` that defines `TITLE`, `ORDER` and
+   `Panel(QWidget)`. `channel.py` is a good template. Panels only call the driver API, never a
+   transport directly.
+2. **Add a test** in `tests/` that runs against the simulator (`Proteus.connect("sim")`).
+3. If the AI assistant should use the feature, add a tool in `ai/assistant.py`.
+4. Run `ruff check . && pytest`, then open a pull request.
 
 ## Rules
 
 - Never modify or redistribute `TEPAdmin.dll`. It is installed by the official driver.
 - Keep hardware-only code behind the transport layer, so everything runs with `"sim"`.
 - If you confirm on real hardware that a command or key from WDS is wrong, fix it in
-  `commands/wds_commands.json` and note it in `docs/WDS_NOTES.md`.
+  proteus-driver and note it in its hardware notes.

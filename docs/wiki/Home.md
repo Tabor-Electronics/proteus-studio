@@ -59,4 +59,5 @@ flowchart LR
 9. [Hardware notes and troubleshooting](Troubleshooting.md): instrument errors, timeouts and model differences
 
 The [README](../../README.md) covers installation in more detail, and
-[WDS notes](../WDS_NOTES.md) lists what has been checked on hardware.
+the [proteus-driver documentation](https://tabor-electronics.github.io/proteus-driver/) covers
+the instrument API and lists what has been checked on hardware.

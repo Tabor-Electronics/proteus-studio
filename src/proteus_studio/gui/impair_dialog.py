@@ -5,6 +5,7 @@ Edit… opens a dialog; every value starts at Off, so nothing is added until you
 """
 from __future__ import annotations
 
+from proteus_driver.impairments import DIRECT_KEYS, IQ_KEYS, Impairments
 from PySide6.QtWidgets import (
     QDialog,
     QDialogButtonBox,
@@ -15,8 +16,6 @@ from PySide6.QtWidgets import (
     QPushButton,
     QWidget,
 )
-
-from ..impairments import DIRECT_KEYS, IQ_KEYS, Impairments
 
 # key -> (label, min (= Off), max, step, decimals, suffix)
 FIELDS = {

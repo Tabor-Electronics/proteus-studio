@@ -8,8 +8,8 @@ import pytest
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 QtWidgets = pytest.importorskip("PySide6.QtWidgets")
 
-from proteus_studio import Proteus
-from proteus_studio.digitizer import Digitizer
+from proteus_driver import Proteus
+from proteus_driver.digitizer import Digitizer
 
 
 def test_stop_during_slow_capture_parks_the_thread(monkeypatch):
@@ -43,7 +43,8 @@ def test_setup_runs_off_the_gui_thread(monkeypatch, panel_name):
     """A slow or dead instrument during setup must not freeze the window."""
     import importlib
 
-    from proteus_studio import rf
+    from proteus_driver import rf
+
     from proteus_studio.gui import threads
 
     app = QtWidgets.QApplication.instance() or QtWidgets.QApplication([])

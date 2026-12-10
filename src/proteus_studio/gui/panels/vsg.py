@@ -10,6 +10,13 @@ from __future__ import annotations
 import time
 
 import numpy as np
+from proteus_driver import rf
+from proteus_driver.analog import ANALOG, analyze_analog
+from proteus_driver.impairments import IQ_KEYS, Impairments, impair_waveform
+from proteus_driver.modulation import FILTERS, MODULATIONS
+from proteus_driver.pulse import PULSE_SHAPES, analyze_pulse
+from proteus_driver.signals import build_signal
+from proteus_driver.vsa import analyze, spectrum
 from PySide6.QtCore import QObject, QTimer, Signal
 from PySide6.QtWidgets import (
     QAbstractSpinBox,
@@ -26,13 +33,8 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from ... import rf
-from ...analog import ANALOG, analyze_analog
-from ...impairments import IQ_KEYS, Impairments, impair_waveform
-from ...modulation import FILTERS, MODULATIONS
-from ...pulse import PULSE_SHAPES, analyze_pulse
-from ...signals import build_signal
-from ...vsa import analyze, spectrum
+from proteus_studio import tx_state
+
 from .. import theme
 from ..fmt import eng
 from ..fourview import FourView
@@ -169,7 +171,7 @@ class Panel(QWidget):
         self.nsym.valueChanged.connect(self._changed)
         self._echo = _AiEcho()
         self._echo.changed.connect(self._from_ai)
-        rf.TX_LISTENERS.append(self._echo.changed.emit)
+        tx_state.TX_LISTENERS.append(self._echo.changed.emit)
         for w in (self.interp, self.kind, self.mod, self.filt, self.pshape):
             w.currentTextChanged.connect(self._changed)
         self._changed()
@@ -310,8 +312,8 @@ class Panel(QWidget):
             self.status.setText(f"Error: {e}")
             return
         w = self.wave
-        rf.LAST_TX["t"] = time.monotonic()
-        rf.LAST_TX.update(channel=self.ch.value(), cf=self.cf.value() * 1e9, modulation=w.modulation,
+        tx_state.LAST_TX["t"] = time.monotonic()
+        tx_state.LAST_TX.update(channel=self.ch.value(), cf=self.cf.value() * 1e9, modulation=w.modulation,
                           symbol_rate=w.symbol_rate, filter=w.filter, alpha=w.alpha,
                           pri=w.extra.get("pri_s"), signal=self.kind.currentText(),
                           dac_rate=self.dac.value() * 1e9, interpolation=self.interpolation,
@@ -331,7 +333,7 @@ class Panel(QWidget):
         """The AI played an IQ signal through the DUC: show its settings here."""
         if kind != "vsg":
             return
-        t = rf.LAST_TX
+        t = tx_state.LAST_TX
         boxes = [w for w in self.findChildren(QWidget) if isinstance(w, (QComboBox, QAbstractSpinBox))]
         for w in boxes:
             w.blockSignals(True)

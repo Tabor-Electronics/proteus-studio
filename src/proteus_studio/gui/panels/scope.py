@@ -17,6 +17,14 @@ import time
 
 import numpy as np
 import pyqtgraph as pg
+from proteus_driver.digitizer import (
+    ADC_MAX,
+    ADC_MID,
+    Digitizer,
+    ScopeSettings,
+    find_trigger,
+    spectrum_dbfs,
+)
 from PySide6.QtCore import QThread, QTimer, Signal
 from PySide6.QtWidgets import (
     QCheckBox,
@@ -31,8 +39,8 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from ... import rf
-from ...digitizer import ADC_MAX, ADC_MID, Digitizer, ScopeSettings, find_trigger, spectrum_dbfs
+from proteus_studio import tx_state
+
 from .. import rate, theme, threads
 from ..follow import FollowAI
 
@@ -285,7 +293,7 @@ class Panel(FollowAI, QWidget):
 
     def match_tx(self):
         """Point the scope at whatever TX played last (AFG or VSG)."""
-        qs, vsg = rf.LAST_QUICKSTART, rf.LAST_TX
+        qs, vsg = tx_state.LAST_QUICKSTART, tx_state.LAST_TX
         if not qs and not vsg:
             self.status.setText("Play something on TX: AFG or TX: VSG first")
             return

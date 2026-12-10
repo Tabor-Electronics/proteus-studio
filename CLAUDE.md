@@ -4,30 +4,26 @@ This repo is an open Python replacement for Tabor's Wave Design Studio (WDS) GUI
 Proteus AWG. Instrument I/O goes through the unchanged `TEPAdmin.dll`, or over LAN.
 
 ## Layout
-- `src/proteus_studio/transport/`: `dll` (TEPAdmin via pythonnet), `lan` (PyVISA socket), `sim` (simulator). Only this layer talks to hardware.
-- `src/proteus_studio/commands/wds_commands.json`: the 989 WDS command keys mapped to SCPI.
-- `src/proteus_studio/generated.py`: AUTO-GENERATED (`python tools/gen_api.py`). Never edit it by hand.
-- `src/proteus_studio/instrument.py`: the hand-written high-level API (`Proteus`, `Channel`).
-- `src/proteus_studio/analog.py`, `signals.py`: analog IQ signals (tone, two-tone, AM, FM, PM) with their analysis, and `build_signal()`, the one entry point for every TX: VSG signal (used by the GUI and the AI tools).
-- `src/proteus_studio/modulation.py`, `pulse.py`, `vsa.py`: pure-numpy signal generation and analysis behind TX: VSG and RX: VSA (no instrument needed; tested in `tests/test_rf.py`).
-- `src/proteus_studio/rf.py`: DUC (VSG) and DDC (IQReceiver) instrument paths, using the proven DUC/DDC SCPI sequence.
-- `src/proteus_studio/digitizer.py`: RX capture (AWT digitizer) used by the RX: Scope tab. Uses hardware-verified SCPI directly, see `docs/WDS_NOTES.md`.
-- `src/proteus_studio/standard_waves.py`: waveform math ported bit-exact from WDS.
-- `src/proteus_studio/ai/`: the in-app Claude assistant (tool-calling over the API).
-- `src/proteus_studio/gui/panels/`: one file per GUI tab, discovered automatically. Titles start with `TX:` (generation) or `RX:` (analysis).
-- `tests/reference/`: simple per-sample reference implementations, used as test oracles.
+The instrument code lives in the separate **proteus-driver** repo (import `proteus_driver`):
+transports, the WDS command table, `instrument.py`, direct and IQ playback (`afg.py`, `rf.py`),
+capture (`digitizer.py`), signal building and analysis (`modulation.py`, `pulse.py`, `analog.py`,
+`signals.py`, `impairments.py`, `vsa.py`), and the hardware notes. Driver features, fixes and their
+tests go there. This repo is the application:
 
-## How to port a WDS feature
-1. Find the WDS keys for the feature in `docs/scpi_map.csv` (or `CMD.search(...)`) and work out the order they are sent in, plus any value scaling. Tabor developers: see `docs/internal/` (not in the public repo).
-2. Implement it in `instrument.py` (or a new module) with `self.inst.run("KEY", ...)`. Use WDS keys, never raw SCPI strings.
-3. If WDS computes data (waveforms, tables), port it vectorized with NumPy. Then add a simple per-sample reference implementation to `tests/reference/` and a test that asserts the two outputs are bit-exact.
-4. Add a simulator test asserting the exact SCPI sequence (`p.t.history`).
-5. Optionally add a panel in `gui/panels/` (`TITLE`, `ORDER`, `Panel(QWidget)`) that calls only the API.
-6. If the AI assistant should use the feature, add a tool in `ai/assistant.py`.
-7. Run `ruff check . && pytest`. Both must pass.
+- `src/proteus_studio/gui/panels/`: one file per GUI tab, discovered automatically. Titles start with `TX:` (generation) or `RX:` (analysis).
+- `src/proteus_studio/gui/`: the window (`app.py`, paired Direct/IQ views), theme, AI bar, dialogs, thread helpers.
+- `src/proteus_studio/ai/`: the in-app assistant (Claude or Gemini, tool-calling over the driver API).
+- `src/proteus_studio/tx_state.py`: what the TX tabs or the AI last played, and the listeners the tabs use to follow the AI. Application state, so it is here, not in the driver.
+- `src/proteus_studio/__init__.py`: keeps old `proteus_studio.<module>` import paths working by pointing them at the `proteus_driver` modules (one release only).
+
+## Adding a feature
+1. If it needs new instrument behaviour, add it to proteus-driver first (with simulator tests there), following that repo's CLAUDE.md.
+2. Add or extend a panel in `gui/panels/` (`TITLE`, `ORDER`, `Panel(QWidget)`) that calls only the driver API. Long instrument calls run off the GUI thread (see `gui/threads.py`).
+3. If the AI assistant should use the feature, add a tool in `ai/assistant.py`.
+4. Run `ruff check . && pytest`. Both must pass.
 
 ## Rules
 - Never commit WDS source code, binaries, or references to WDS internals (class, method or file names). Describe behaviour in terms of SCPI.
 - Never modify or redistribute `TEPAdmin.dll`.
 - Everything must run with `Proteus.connect("sim")`. Tests never need hardware or network.
-- Record hardware-verified facts and WDS quirks in `docs/WDS_NOTES.md`.
+- Record hardware-verified facts and WDS quirks in proteus-driver's `docs/wds-notes.md`.

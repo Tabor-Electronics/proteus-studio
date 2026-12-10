@@ -1,7 +1,6 @@
 """SCPI console — send raw SCPI or WDS command keys, see the response."""
+from proteus_driver.commands import CMD
 from PySide6.QtWidgets import QLineEdit, QPlainTextEdit, QVBoxLayout, QWidget
-
-from ...commands import CMD
 
 TITLE = "SCPI console"
 ORDER = 90

@@ -2,8 +2,7 @@
 import sys
 
 import numpy as np
-
-from proteus_studio import Proteus
+from proteus_driver import Proteus
 
 kind = sys.argv[1] if len(sys.argv) > 1 else "sim"
 kw = {"host": sys.argv[2]} if kind == "lan" else {}

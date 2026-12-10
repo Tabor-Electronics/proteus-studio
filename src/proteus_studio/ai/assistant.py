@@ -1,6 +1,6 @@
 """Natural-language assistant: an AI model drives the Proteus API through tool calls.
 
-    from proteus_studio import Proteus
+    from proteus_driver import Proteus
     from proteus_studio.ai import Assistant
     p = Proteus.connect("sim")
     a = Assistant(p)                      # uses whichever key is set (see below)
@@ -24,11 +24,13 @@ import os
 import time
 from dataclasses import dataclass, field
 
-from .. import afg, rf
-from ..commands import CMD
-from ..impairments import IQ_KEYS, Impairments, impair_waveform
-from ..signals import SIGNALS, build_signal
-from ..standard_waves import SHAPES
+from proteus_driver import afg, rf
+from proteus_driver.commands import CMD
+from proteus_driver.impairments import IQ_KEYS, Impairments, impair_waveform
+from proteus_driver.signals import SIGNALS, build_signal
+from proteus_driver.standard_waves import SHAPES
+
+from proteus_studio import tx_state
 
 DEFAULT_MODEL = os.environ.get("PROTEUS_AI_MODEL", "claude-sonnet-4-5")
 DEFAULT_GEMINI_MODEL = os.environ.get("PROTEUS_GEMINI_MODEL", "gemini-3.5-flash-lite")
@@ -302,7 +304,7 @@ class Assistant:
             out = rebuilt if rebuilt is not None else p.run(a["key"], *a.get("values", []))
         elif name == "set_channel":
             ch = p.channel(a["channel"])
-            last = rf.LAST_QUICKSTART
+            last = tx_state.LAST_QUICKSTART
             if "sample_rate" in a and rf.CHANNEL_MODE.get(a["channel"]) == "DIR" \
                     and last.get("channel") == a["channel"]:
                 # direct mode: a new clock means a rebuilt waveform, or the frequency would move
@@ -361,7 +363,7 @@ class Assistant:
             ch = int(float(p.query(":INST:CHAN?")))
         except (ValueError, TypeError):
             ch = 1
-        last = rf.LAST_QUICKSTART
+        last = tx_state.LAST_QUICKSTART
         if rf.CHANNEL_MODE.get(ch) != "DIR" or last.get("channel") != ch:
             return None
         arg = str(values[0]).strip().upper() if values else u.split(":FREQ:RAST", 1)[1].strip()
@@ -375,7 +377,7 @@ class Assistant:
 
     def _play_afg(self, p, a: dict) -> str:
         freq = a.get("frequency_hz")
-        last = rf.LAST_QUICKSTART if rf.LAST_QUICKSTART.get("channel") == int(a.get("channel", 1)) else {}
+        last = tx_state.LAST_QUICKSTART if tx_state.LAST_QUICKSTART.get("channel") == int(a.get("channel", 1)) else {}
         if not a.get("shape"):                    # "move it to 1.5 GHz": keep what is playing
             if not last:
                 raise ValueError("no AFG waveform on this channel yet: give shape")
@@ -400,10 +402,10 @@ class Assistant:
             length, cycles = int(a.get("length", 4096)), float(a.get("cycles", 1))
         impair = a["impairments"] if "impairments" in a else (last.get("impairments") or {})
         info = afg.play(p, ch, shape, fs, length, cycles, a.get("params") or {}, impairments=impair)
-        rf.LAST_QUICKSTART.clear()
-        rf.LAST_QUICKSTART.update(info, t=time.monotonic(), source="ai",
+        tx_state.LAST_QUICKSTART.clear()
+        tx_state.LAST_QUICKSTART.update(info, t=time.monotonic(), source="ai",
                                   requested_freq=float(freq) if freq and shape != "noise" else None)
-        rf.notify_tx("afg")
+        tx_state.notify_tx("afg")
         result.update(playing=shape, tx_channel=ch, mode="AFG direct (no IQ)", sample_rate_hz=fs,
                       dac_bits=info["dac_bits"], length=info["length"], cycles=cycles,
                       actual_frequency_hz=info["freq"])
@@ -417,41 +419,41 @@ class Assistant:
         dac = float(a.get("dac_rate_hz", 9e9))
         ch, cf = int(a.get("channel", 1)), float(a["center_freq_hz"])
         params = {_PARAM_MAP[k]: v for k, v in (a.get("params") or {}).items() if k in _PARAM_MAP}
-        last = rf.LAST_TX if rf.LAST_TX.get("channel") == ch else {}
+        last = tx_state.LAST_TX if tx_state.LAST_TX.get("channel") == ch else {}
         impair = a["impairments"] if "impairments" in a else last.get("impairments") or {}
         w = build_signal(a["signal"], dac / interp, **params)
         w = impair_waveform(w, Impairments.from_dict(impair, allowed=IQ_KEYS))
         info = rf.VSG(p).play(w, channel=ch, cf=cf, interpolation=interp)
         sig = a["signal"]
-        rf.LAST_TX["t"] = time.monotonic()
-        rf.LAST_TX.update(channel=ch, cf=cf, modulation=w.modulation, symbol_rate=w.symbol_rate,
+        tx_state.LAST_TX["t"] = time.monotonic()
+        tx_state.LAST_TX.update(channel=ch, cf=cf, modulation=w.modulation, symbol_rate=w.symbol_rate,
                           filter=w.filter, alpha=w.alpha, pri=w.extra.get("pri_s"),
                           signal=sig if sig.upper() not in {m.upper() for m in _DIGITAL} else "Digital modulation",
                           dac_rate=dac, interpolation=interp, params=params,
                           impairments=Impairments.from_dict(impair).as_dict(), symbols=w.symbols, source="ai")
-        rf.notify_tx("vsg")
+        tx_state.notify_tx("vsg")
         return json.dumps(_plain({"playing": sig, "tx_channel": ch, "center_freq_hz": cf,
                                   "dac_rate_hz": info["dac_rate"], "iq_rate_hz": w.iq_rate,
                                   "iq_pairs": w.iq.size, "actual": w.extra}))
 
     def _measure_rx(self, p, a: dict) -> str:
-        from ..analog import analyze_analog
-        from ..pulse import analyze_pulse
-        from ..vsa import analyze
+        from proteus_driver.analog import analyze_analog
+        from proteus_driver.pulse import analyze_pulse
+        from proteus_driver.vsa import analyze
 
         rx = rf.IQReceiver(p)
         ch = min(int(a.get("channel", 1)), 2)
         adc = float(a.get("adc_rate_hz", 2.25e9))
         length = int(a.get("record_length", 19200))
-        if a["mode"].lower() == "pulse" and rf.LAST_TX.get("pri"):
-            length = max(length, rf.record_length_for(rf.LAST_TX["pri"], adc))   # >= 2.5 PRIs
+        if a["mode"].lower() == "pulse" and tx_state.LAST_TX.get("pri"):
+            length = max(length, rf.record_length_for(tx_state.LAST_TX["pri"], adc))   # >= 2.5 PRIs
         rx.configure(ch, float(a["center_freq_hz"]), adc, length)
         iq = rx.acquire_iq()
         mode = a["mode"].lower()
         if mode == "digital":
             mod, rs = a.get("signal", "QPSK"), float(a.get("symbol_rate", 20e6))
             r = analyze(iq, rx.iq_rate, mod, rs, a.get("filter", "RRC"), float(a.get("alpha", 0.35)), rx.cf,
-                        ref_symbols=rf.tx_symbols(mod, rs))
+                        ref_symbols=tx_state.tx_symbols(mod, rs))
         elif mode == "pulse":
             r = analyze_pulse(iq, rx.iq_rate)
         else:
@@ -461,7 +463,7 @@ class Assistant:
 
     def _wrap_dry_run(self):
         """Swap in a simulator so the model can plan without touching hardware."""
-        from ..instrument import Proteus
+        from proteus_driver.instrument import Proteus
         self.inst = Proteus.connect("sim")
 
 

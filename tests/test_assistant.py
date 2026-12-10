@@ -1,7 +1,8 @@
 """Assistant tool loop, with a scripted fake Claude client (no network)."""
 from types import SimpleNamespace as NS
 
-from proteus_studio import Proteus
+from proteus_driver import Proteus
+
 from proteus_studio.ai import Assistant
 
 
@@ -153,8 +154,8 @@ def test_network_failures_get_a_plain_explanation():
 
 def test_scpi_log_works_on_connections_without_history():
     """LAN/DLL transports keep no history; the AI's 'SCPI sent' list must still fill."""
-    from proteus_studio.instrument import Proteus as P
-    from proteus_studio.transport.simulated import SimulatedTransport
+    from proteus_driver.instrument import Proteus as P
+    from proteus_driver.transport.simulated import SimulatedTransport
 
     class NoHistory:                     # behaves like a LAN transport: no .history attribute
         def __init__(self):
@@ -179,8 +180,9 @@ def test_scpi_list_defaults_off_for_real_instruments():
     QtWidgets = pytest.importorskip("PySide6.QtWidgets")
     import os
     os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
+    from proteus_driver.instrument import Proteus as P
+
     from proteus_studio.gui.panels.assistant import Panel, is_simulator
-    from proteus_studio.instrument import Proteus as P
 
     class FakeHardware:                  # stands in for a LAN connection
         def __init__(self):

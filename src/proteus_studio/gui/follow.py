@@ -7,13 +7,13 @@ While the AI is working, both RX tabs pause so they don't fight its own measurem
 digitizer; when it finishes, the tab that suits the new signal starts, and a tab that was
 running before (and isn't needed for something else) picks up again.
 
-Events come from rf.notify_tx: "ai_start", "afg", "vsg", "ai_done".
+Events come from tx_state.notify_tx: "ai_start", "afg", "vsg", "ai_done".
 """
 from __future__ import annotations
 
 from PySide6.QtCore import QObject, Signal
 
-from .. import rf
+from proteus_studio import tx_state
 
 
 class _Echo(QObject):
@@ -29,7 +29,7 @@ class FollowAI:
     def _init_follow(self):
         self._follow_echo = _Echo()
         self._follow_echo.event.connect(self._follow_event)
-        rf.TX_LISTENERS.append(self._follow_echo.event.emit)
+        tx_state.TX_LISTENERS.append(self._follow_echo.event.emit)
         self._follow_pending = False
         self._follow_resume = False
 

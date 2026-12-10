@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import threading
 
+from proteus_driver import rf
 from PySide6.QtCore import QObject, Signal
 from PySide6.QtWidgets import (
     QCheckBox,
@@ -20,7 +21,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from ... import rf
+from proteus_studio import tx_state
 
 TITLE = "TX: Channel"
 ORDER = 10
@@ -63,7 +64,7 @@ class Panel(QWidget):
         self._bridge = _Bridge()
         self._bridge.values.connect(self._show)
         self._bridge.event.connect(self._ai_event)
-        rf.TX_LISTENERS.append(self._bridge.event.emit)
+        tx_state.TX_LISTENERS.append(self._bridge.event.emit)
         self._ai_channel: int | None = None
 
     # ---- write ---------------------------------------------------------------------
@@ -118,9 +119,9 @@ class Panel(QWidget):
     # ---- follow the AI and the TX tabs ---------------------------------------------------
     def _ai_event(self, kind: str):
         if kind == "afg":
-            self._ai_channel = rf.LAST_QUICKSTART.get("channel")
+            self._ai_channel = tx_state.LAST_QUICKSTART.get("channel")
         elif kind == "vsg":
-            self._ai_channel = rf.LAST_TX.get("channel")
+            self._ai_channel = tx_state.LAST_TX.get("channel")
         elif kind == "ai_done" and self._ai_channel:
             self.read_back(int(self._ai_channel))
             self._ai_channel = None

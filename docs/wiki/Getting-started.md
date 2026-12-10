@@ -2,12 +2,16 @@
 
 ## Install (Anaconda)
 
-In **Anaconda Prompt**:
+Proteus Studio runs on the **proteus-driver** package, so both repositories sit side by side
+in `PycharmProjects`. In **Anaconda Prompt**:
 
 ```
+cd %USERPROFILE%\PycharmProjects
+git clone https://github.com/Tabor-Electronics/proteus-driver.git
 conda create -n proteus-studio python=3.12 -y
 conda activate proteus-studio
-cd %USERPROFILE%\PycharmProjects\proteus-studio
+cd proteus-studio
+pip install -e "..\proteus-driver[dll,lan,dev]"
 pip install -e ".[dll,lan,gui,dev]"
 ```
 

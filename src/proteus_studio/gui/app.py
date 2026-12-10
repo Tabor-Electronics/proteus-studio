@@ -19,6 +19,7 @@ import logging
 import pkgutil
 import sys
 
+from proteus_driver import Proteus, rf
 from PySide6.QtCore import QObject, Qt, QTimer, Signal
 from PySide6.QtWidgets import (
     QApplication,
@@ -36,7 +37,8 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from .. import Proteus, rf
+from proteus_studio import tx_state
+
 from . import panels, theme
 from .ai_bar import AIBar
 from .fmt import eng
@@ -181,7 +183,7 @@ class MainWindow(QMainWindow):
         # ---- follow the AI: switch to the pair it used, say which channel changed mode --
         self._echo = _Echo()
         self._echo.event.connect(self._ai_event)
-        rf.TX_LISTENERS.append(self._echo.event.emit)
+        tx_state.TX_LISTENERS.append(self._echo.event.emit)
         self._ai_target: str | None = None
         self._ai_note = ""
         self._modes_before: dict[int, str] = {}
@@ -465,7 +467,7 @@ def _instrument_chips(inst, panels) -> list[tuple[str, str]]:
     if inst is None:
         return [("Not connected", "rx")]
     out = []
-    afg, tx = rf.LAST_QUICKSTART, rf.LAST_TX
+    afg, tx = tx_state.LAST_QUICKSTART, tx_state.LAST_TX
     for ch in sorted(rf.CHANNEL_MODE):
         if rf.CHANNEL_MODE[ch] == "DIR":
             if afg.get("channel") == ch:

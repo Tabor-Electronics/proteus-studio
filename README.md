@@ -5,28 +5,50 @@ It drives the instrument through the **unchanged** Tabor `TEPAdmin.dll` (the sam
 
 **Documentation:** see the [Proteus Studio wiki](docs/wiki/Home.md), starting with [the instrument](docs/wiki/The-Proteus-instrument.md): its DACs, ADC and operating modes, then each feature and the signal creation and analysis workflow.
 
+**The instrument code lives in [proteus-driver](https://github.com/Tabor-Electronics/proteus-driver)**
+([documentation](https://tabor-electronics.github.io/proteus-driver/)): connection, SCPI, direct and IQ
+playback, capture, signal building and analysis. Proteus Studio is the GUI and AI assistant on top of
+it; [gr-proteus](https://github.com/Tabor-Electronics/gr-proteus) (GNU Radio blocks) uses the same driver.
+
 ```
-AI assistant                ai/                 plain English -> instrument setup (Claude or Gemini)
-GUI panels (PySide6)        gui/panels/*.py     <- add a file = add a feature
-High-level API              instrument.py       Proteus, Channel, play_standard(), ...
-RX capture (AWT models)     digitizer.py        Digitizer.acquire(), software trigger, FFT
-Digital modulation (TX)     modulation.py       QPSK..128QAM presets, RRC/RC/Gaussian filters
-Pulse modulation/analysis   pulse.py            pulses with LFM chirp; width, PRI, rise/fall
-Analog IQ signals           analog.py           tone, two-tone, AM, FM, PM; depth, deviation, IMD3
-All TX signals, one call    signals.py          build_signal("AM", iq_rate, mod_freq=5e6, ...)
-Vector signal analysis      vsa.py              EVM, MER, freq error, IQ offset/imbalance
-DUC / DDC instrument paths  rf.py               VSG.play(), IQReceiver.acquire_iq()
-Full command API            generated.py        p.cmd.<subsystem>.<method>() for all 989 WDS commands
-Waveform math               standard_waves.py   NumPy waveforms matching WDS sample-for-sample
-WDS command table           commands/           989 keys extracted from WDS
-Transport                   transport/          dll | lan | sim
+Proteus Studio (this repo)
+  AI assistant              ai/                 plain English -> instrument setup (Claude or Gemini)
+  GUI panels (PySide6)      gui/panels/*.py     <- add a file = add a feature
+  What TX last played       tx_state.py         shared by the tabs and the AI tools
+
+proteus-driver (separate repo, import proteus_driver)
+  High-level API            instrument.py       Proteus, Channel, play_standard(), ...
+  Direct-mode playback      afg.py, waveplan.py standard waveforms at a requested frequency
+  RX capture (AWT models)   digitizer.py        Digitizer.acquire(), software trigger, FFT
+  Digital modulation (TX)   modulation.py       QPSK..128QAM presets, RRC/RC/Gaussian filters
+  Pulse modulation/analysis pulse.py            pulses with LFM chirp; width, PRI, rise/fall
+  Analog IQ signals         analog.py           tone, two-tone, AM, FM, PM; depth, deviation, IMD3
+  All TX signals, one call  signals.py          build_signal("AM", iq_rate, mod_freq=5e6, ...)
+  Impairments               impairments.py      noise, spur, IQ imbalance, offsets, phase noise
+  Vector signal analysis    vsa.py              EVM, MER, freq error, IQ offset/imbalance
+  DUC / DDC instrument paths rf.py              VSG.play(), IQReceiver.acquire_iq()
+  Full command API          generated.py        p.cmd.<subsystem>.<method>() for all 989 WDS commands
+  Waveform math             standard_waves.py   NumPy waveforms matching WDS sample-for-sample
+  WDS command table         commands/           989 keys extracted from WDS
+  Transport                 transport/          dll | lan | sim
 ```
+
+Scripts written against older versions (`from proteus_studio.rf import VSG`) still work for
+now: those paths point at the proteus_driver modules. New code should import proteus_driver.
 
 ## Install
 
-Choose **one** of the two options below. Both install the same package; the only
-difference is how the Python environment is created. Run the commands from the
-project folder (the one containing `pyproject.toml`).
+Proteus Studio needs **proteus-driver** installed first. Clone both repositories side by
+side in the same folder (for example `PycharmProjects`):
+
+```bat
+cd %USERPROFILE%\PycharmProjects
+git clone https://github.com/Tabor-Electronics/proteus-driver.git
+git clone https://github.com/Tabor-Electronics/proteus-studio.git
+```
+
+Then choose **one** of the two options below. Both install the same packages; the only
+difference is how the Python environment is created.
 
 Optional extras (pick what you need inside the quotes):
 
@@ -46,6 +68,7 @@ In **Anaconda Prompt**:
 cd %USERPROFILE%\PycharmProjects\proteus-studio
 conda create -n proteus-studio python=3.12 -y
 conda activate proteus-studio
+pip install -e "..\proteus-driver[dll,lan,dev]"
 pip install -e ".[dll,lan,gui,dev]"
 ```
 
@@ -64,6 +87,7 @@ Requires Python 3.10 or newer from python.org. In **Command Prompt**:
 cd %USERPROFILE%\PycharmProjects\proteus-studio
 python -m venv .venv
 .venv\Scripts\activate
+pip install -e "..\proteus-driver[dll,lan,dev]"
 pip install -e ".[dll,lan,gui,dev]"
 ```
 
@@ -234,8 +258,11 @@ installed and close WDS if it is connected to the same instrument; for
 
 ## Scripting
 
+Scripts use proteus-driver directly; see its
+[documentation](https://tabor-electronics.github.io/proteus-driver/) for the full API.
+
 ```python
-from proteus_studio import Proteus
+from proteus_driver import Proteus
 import numpy as np
 
 with Proteus.connect("dll") as p:            # "lan", host="192.168.1.20"  |  "sim"
@@ -282,5 +309,6 @@ Contributing with an AI coding assistant: see `CLAUDE.md`.
 GUI: `proteus-studio` (or `python -m proteus_studio.gui.app`).
 Tests (no hardware needed): `pytest`.
 
-See `docs/WDS_NOTES.md` for WDS compatibility notes and what still needs to be verified,
-and `docs/scpi_map.csv` for every GUI action mapped to its SCPI command.
+Hardware notes (what has been confirmed on a real Proteus and what still needs checking) and
+the SCPI map of every WDS command are in
+[proteus-driver](https://github.com/Tabor-Electronics/proteus-driver).
