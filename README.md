@@ -3,6 +3,8 @@
 An open Python replacement for the Wave Design Studio (WDS) GUI, for the Tabor Proteus AWG family.
 It drives the instrument through the **unchanged** Tabor `TEPAdmin.dll` (the same path WDS uses) or over LAN.
 
+**Documentation:** see the [Proteus Studio wiki](docs/wiki/Home.md), starting with [the instrument](docs/wiki/The-Proteus-instrument.md): its DACs, ADC and operating modes, then each feature and the signal creation and analysis workflow.
+
 ```
 AI assistant                ai/                 plain English -> instrument setup (Claude or Gemini)
 GUI panels (PySide6)        gui/panels/*.py     <- add a file = add a feature
