@@ -17,7 +17,7 @@ import time
 
 import numpy as np
 import pyqtgraph as pg
-from PySide6.QtCore import QThread, Signal
+from PySide6.QtCore import QThread, QTimer, Signal
 from PySide6.QtWidgets import (
     QCheckBox,
     QComboBox,
@@ -50,7 +50,6 @@ DEFAULTS = {
 class _Capture(QThread):
     """Acquire + process in the background; hand the newest frame to the GUI."""
 
-    ready = Signal()
     failed = Signal(str)
 
     def __init__(self, dig: Digitizer, view):
@@ -60,7 +59,6 @@ class _Capture(QThread):
         self._stop = threading.Event()
         self._lock = threading.Lock()
         self._latest = None
-        self._waiting = False                    # GUI has a frame it hasn't drawn yet
         self.captures = 0
 
     def stop(self):
@@ -68,7 +66,7 @@ class _Capture(QThread):
 
     def take(self):
         with self._lock:
-            frame, self._latest, self._waiting = self._latest, None, False
+            frame, self._latest = self._latest, None
             return frame
 
     def run(self):
@@ -78,12 +76,9 @@ class _Capture(QThread):
                 self.captures += 1
                 with self._lock:
                     self._latest = frame
-                    notify = not self._waiting
-                    self._waiting = True
-                if notify:
-                    self.ready.emit()
                 if self.single:
                     break
+                time.sleep(0.001)                   # let the GUI thread run
         except Exception as e:  # noqa: BLE001 - report instrument errors in the tab
             self.failed.emit(str(e))
 
@@ -197,11 +192,15 @@ class Panel(QWidget):
             self.tplot.addItem(c)
             c.sigPositionChanged.connect(self._update_readout)
         self.tplot.scene().sigMouseClicked.connect(self._plot_clicked)
+        # newest frame is picked up on a timer (max ~40/s): a fast capture loop
+        # can't flood the event queue and freeze the window
+        self._poll = QTimer(interval=25)
+        self._poll.timeout.connect(self._draw)
 
         lay = QHBoxLayout(self)
-        side = QWidget()
-        side.setLayout(left)
-        side.setFixedWidth(280)
+        side_body = QWidget()
+        side_body.setLayout(left)
+        side = theme.scrolling(side_body, 280)          # scrolls on short screens
         lay.addWidget(side)
         lay.addWidget(self.glw, 1)
 
@@ -274,13 +273,14 @@ class Panel(QWidget):
         self._view_changed()
         self.worker = _Capture(self.dig, self.view)
         self.worker.single = single
-        self.worker.ready.connect(self._draw)
         self.worker.failed.connect(lambda m: self.status.setText(f"Error: {m}"))
         self._frames, self._t0 = 0, time.perf_counter()
         self.worker.start()
+        self._poll.start()
         self.status.setText("Single…" if single else "Running")
 
     def stop(self):
+        self._poll.stop()
         if self.worker is not None:
             self.worker.stop()
             self.worker.wait(3000)
@@ -313,6 +313,8 @@ class Panel(QWidget):
             return
         frame = self.worker.take()
         if frame is None:
+            if self.worker.single and self.worker.isFinished():
+                self._poll.stop()
             return
         self.tcurve.setData(frame["y"])
         if "db" in frame and self.view["fft"]:
@@ -325,6 +327,7 @@ class Panel(QWidget):
             self.status.setText(f"Running: {self._frames / dt:.0f} screens/s, {caps / dt:.0f} captures/s{tag}")
             self._frames, self._t0, self.worker.captures = 0, time.perf_counter(), 0
         if self.worker is not None and self.worker.single:
+            self._poll.stop()
             self.status.setText("Single capture done" + ("" if frame["triggered"] or
                                 self.view["trig"] == "Free run" else " (no trigger found)"))
 

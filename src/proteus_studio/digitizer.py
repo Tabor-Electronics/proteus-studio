@@ -71,8 +71,8 @@ class Digitizer:
         self.settings = s
 
     # -- capture -------------------------------------------------------------
-    def acquire(self) -> np.ndarray:
-        """Capture one frame and return it as raw ADC codes (uint16)."""
+    def acquire_raw(self) -> bytes:
+        """Capture one frame and return the bytes exactly as read."""
         if self.settings is None:
             raise RuntimeError("call configure() first")
         w = self.inst.write
@@ -81,8 +81,11 @@ class Digitizer:
             w(":DIG:TRIG:IMM")
             w(":DIG:INIT OFF")
             w(f":DIG:CHAN:SEL {self.settings.channel}")
-            raw = self.inst.t.read_binary(":DIG:DATA:READ?", self.num_bytes)
-        return np.frombuffer(raw, dtype="<u2")
+            return self.inst.t.read_binary(":DIG:DATA:READ?", self.num_bytes)
+
+    def acquire(self) -> np.ndarray:
+        """Capture one frame and return it as raw ADC codes (uint16)."""
+        return np.frombuffer(self.acquire_raw(), dtype="<u2")
 
     def stop(self) -> None:
         with self.inst.lock:

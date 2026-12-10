@@ -127,3 +127,19 @@ def apply(app) -> None:
                       .replace("ARROW_DOWN", _asset_path("arrow_down.png")))
     app.setWindowIcon(icon())
     pg.setConfigOptions(background=PLOT_BG, foreground=PLOT_FG, antialias=False)
+
+
+def scrolling(widget, width: int):
+    """Wrap a settings column so it scrolls when the window is shorter than it."""
+    from PySide6.QtCore import Qt
+    from PySide6.QtWidgets import QFrame, QScrollArea
+
+    area = QScrollArea()
+    area.setWidget(widget)
+    area.setWidgetResizable(True)
+    area.setFrameShape(QFrame.NoFrame)
+    area.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
+    area.setFixedWidth(width + 14)          # room for the vertical scroll bar
+    area.setStyleSheet("QScrollArea, QScrollArea > QWidget > QWidget { background: white; }")
+    widget.setFixedWidth(width)
+    return area

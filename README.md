@@ -8,6 +8,12 @@ AI assistant                ai/                 plain English -> instrument setu
 GUI panels (PySide6)        gui/panels/*.py     <- add a file = add a feature
 High-level API              instrument.py       Proteus, Channel, play_standard(), ...
 RX capture (AWT models)     digitizer.py        Digitizer.acquire(), software trigger, FFT
+Digital modulation (TX)     modulation.py       QPSK..128QAM presets, RRC/RC/Gaussian filters
+Pulse modulation/analysis   pulse.py            pulses with LFM chirp; width, PRI, rise/fall
+Analog IQ signals           analog.py           tone, two-tone, AM, FM, PM; depth, deviation, IMD3
+All TX signals, one call    signals.py          build_signal("AM", iq_rate, mod_freq=5e6, ...)
+Vector signal analysis      vsa.py              EVM, MER, freq error, IQ offset/imbalance
+DUC / DDC instrument paths  rf.py               VSG.play(), IQReceiver.acquire_iq()
 Full command API            generated.py        p.cmd.<subsystem>.<method>() for all 989 WDS commands
 Waveform math               standard_waves.py   NumPy waveforms matching WDS sample-for-sample
 WDS command table           commands/           989 keys extracted from WDS
@@ -110,7 +116,9 @@ tabs analyse (digitizer inputs, AWT models).
 |---|---|
 | **TX: Quick Start** | Generate a standard waveform on a TX channel |
 | **TX: Channel** | Sample clock, amplitude, offset and output on/off for a TX channel |
+| **TX: VSG** | Digital modulation (QPSK to 128QAM) or pulses through the DUC, at a centre frequency |
 | **RX: Scope** | Live display of an RX channel: time trace, FFT, cursors |
+| **RX: VSA** | Vector signal analyser on the DDC: spectrum, time, constellation, quality metrics |
 | **AI assistant** | Describe a setup in plain English (Claude or Gemini) |
 | **SCPI console** | Type any SCPI command or WDS key and see the reply |
 
@@ -137,6 +145,60 @@ the connection allows; the status line shows screens/s and captures/s.
   code 2048). A running scope restarts with them.
 
 To open just the scope: `proteus-studio --only scope`.
+
+### TX: VSG
+
+Generates IQ through the digital up-converter (DUC) and plays it at a centre
+frequency. It has the same four windows as the RX: VSA (spectrum, time,
+constellation or frequency in pulse, and a table), showing the generated
+waveform analysed exactly as the VSA would. They update as you change settings,
+so you can see the expected result before you play it.
+
+- **Output:** TX channel, centre frequency (NCO), DAC clock and interpolation
+  (X2/X4/X8). IQ sample rate = DAC clock / interpolation (9 GS/s / 8 = 1.125 GS/s).
+- **Digital modulation:** presets QPSK, 8QAM (star), 16QAM, 32QAM (cross),
+  64QAM, 128QAM (cross); symbol rate, number of symbols, and the filter applied
+  before upload: RRC or RC (roll-off α), Gaussian (BT) or None. The waveform
+  loops with no glitch: the symbol count is rounded up so a whole number of IQ
+  samples fits, and the filter is applied to the repeating sequence.
+- **Pulse:** shape (Rectangular, or Gaussian), pulse width at the 50 % points,
+  PRI, rise/fall time (rectangular), optional linear FM chirp, and an offset from
+  the centre frequency.
+- **Analog:** Tone, Two-tone (spacing), AM (depth, modulating tone), FM (peak
+  deviation, tone) and PM (peak deviation, tone), each with an offset from the
+  centre frequency. For example AM is I = 1 + m·cos(2π·fm·t), Q = 0, and the NCO
+  puts the carrier at the centre frequency. Frequencies are kept exact where the
+  segment memory allows, so the signal loops cleanly.
+- **Download & play** sends the interleaved I,Q pairs (16-bit) and sets the DUC.
+
+### RX: VSA
+
+Captures through the digital down-converter (DDC) and analyses the complex
+baseband in four windows: **spectrum**, **time** (I and Q, or the pulse
+envelope), **constellation** (or frequency inside the pulse) and a
+**measurement table**. **Copy settings from TX** copies the centre frequency,
+modulation, symbol rate and filter from the VSG tab.
+
+- **Digital demod** works blind (no knowledge of the data sent): matched filter,
+  symbol timing, carrier frequency and phase recovery. Measurements: EVM rms and
+  peak, MER, magnitude and phase error, frequency error, IQ origin offset, IQ gain
+  imbalance, quadrature error. EVM is referenced to the average constellation power.
+- **Analog demod:** pick AM, FM, PM, Tone or Two-tone. Measures carrier offset
+  and power plus AM depth and rate, FM deviation, rate and modulation index, PM
+  deviation and rate, SFDR (tone), or tone spacing, levels and IMD3 (two-tone).
+  The time windows zoom to a few modulation cycles.
+- **Pulse:** shape (flat-top or bell), pulses found, pulse width, PRI/PRF, duty cycle, rise and fall time,
+  overshoot, droop, pulse-top power, on/off ratio, carrier offset, chirp rate and
+  bandwidth.
+- **IQ sample rate** = ADC clock / DDC decimation. The decimation is read from
+  the instrument (`:DIG:DDC:DEC?`); if it can't be read, 16 is assumed and the
+  panel says "(assumed)".
+- The capture must hold at least about 60 symbols; use a longer record for low
+  symbol rates.
+- **RX bandwidth:** the DDC delivers about 140 MHz of IQ (2.25 GS/s ÷ 16), so the
+  VSA can measure signals up to about 125 MHz wide: up to ~90 MS/s with roll-off
+  0.35. The VSG can generate much wider signals; for those the VSA says the signal
+  is too wide instead of showing meaningless numbers.
 
 If Connect shows an error: for `dll`, check that the Proteus driver is
 installed and close WDS if it is connected to the same instrument; for
@@ -170,10 +232,15 @@ setx GEMINI_API_KEY "your-key"          :: Gemini (free key from Google AI Studi
 setx ANTHROPIC_API_KEY "your-key"       :: or Claude (console.anthropic.com)
 ```
 
+The assistant can generate RF signals itself: it tunes the DUC's NCO to the
+centre frequency and plays the right IQ (AM, FM, PM, tones, QPSK to 128QAM,
+pulses), then can check the result on an RX channel with the VSA analysis. Try
+"AM at 2 GHz, 60% depth, 5 MHz tone, and measure it".
+
 In the **AI assistant** tab, choose **Auto**, **Claude** or **Gemini**. Auto uses
 Claude when its key is set, otherwise Gemini. Both get the same tools and log
 the exact SCPI they sent. Change models with `PROTEUS_AI_MODEL` (Claude, default
-`claude-sonnet-4-5`) or `PROTEUS_GEMINI_MODEL` (Gemini, default `gemini-2.5-flash`).
+`claude-sonnet-4-5`) or `PROTEUS_GEMINI_MODEL` (Gemini, default `gemini-3.5-flash-lite`).
 
 ```python
 from proteus_studio.ai import Assistant

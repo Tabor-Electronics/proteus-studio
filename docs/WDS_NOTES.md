@@ -71,4 +71,14 @@ is `src/proteus_studio/commands/wds_commands.json`.
    Hardware trigger sources (`:DIG:TRIG:SOUR CH1/EXT/TASK1`) need the capture-complete
    handshake confirmed before they can be used.
 
+8. **DUC IQ rate:** the VSG takes IQ rate = `:FREQ:RAST` / interpolation, as in the proven
+   DUC script (1.125 GS/s IQ at 9 GS/s, X8). Confirm the generated symbol rate with the VSA.
+9. **DDC data format:** the RX decodes interleaved I,Q words, offset-binary with mid-scale
+   16384, as in the proven script. Words are auto-detected as 32-bit (upper half unused)
+   or 16-bit. Confirm on hardware and simplify `rf.decode_ddc` once known.
+10. **DDC decimation:** read from `:DIG:DDC:DEC?`. If that query isn't supported, 16 is
+    assumed: check the VSA's IQ sample rate against a known tone.
+11. **RX channel 2 DDC:** uses `:DIG:DDC:CFR2` / `:DIG:DDC:PHAS2`; the proven script only
+    used channel 1.
+
 Record anything confirmed on hardware here.

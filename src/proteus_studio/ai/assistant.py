@@ -23,18 +23,38 @@ import json
 import os
 from dataclasses import dataclass, field
 
+from .. import rf
 from ..commands import CMD
+from ..signals import SIGNALS, build_signal
 from ..standard_waves import SHAPES
 
 DEFAULT_MODEL = os.environ.get("PROTEUS_AI_MODEL", "claude-sonnet-4-5")
-DEFAULT_GEMINI_MODEL = os.environ.get("PROTEUS_GEMINI_MODEL", "gemini-2.5-flash")
+DEFAULT_GEMINI_MODEL = os.environ.get("PROTEUS_GEMINI_MODEL", "gemini-3.5-flash-lite")
 PROVIDERS = ("auto", "claude", "gemini")
 
-SYSTEM = """You operate a Tabor Proteus arbitrary waveform generator for an application engineer.
-Use the tools; never invent SCPI - look commands up with search_commands first when unsure.
-Prefer play_standard and set_channel over raw SCPI. Channels are 1-based.
-Amplitude is volts peak-to-peak (typical max 1.2), sample rate in samples/s.
-After changing settings, call check_errors. Finish with a short summary of what you set."""
+SYSTEM = """You operate a Tabor Proteus arbitrary waveform transceiver (AWT) for an application engineer.
+TX channels generate; RX channels (the digitizer) capture. RX channel N is normally cabled to TX channel N.
+
+For ANY signal at a carrier or centre frequency (CW tone, AM, FM, PM, two-tone, QPSK/QAM, pulses, chirps)
+use play_rf_signal. It tunes the digital up-converter's NCO to center_freq_hz and plays complex baseband IQ
+built for the signal, e.g. AM is I = 1 + m*cos(2*pi*fm*t), Q = 0. Defaults: DAC clock 9 GS/s with x8
+interpolation, so the IQ rate is 1.125 GS/s and the baseband must fit within about +/-500 MHz.
+To check what is being sent, or when asked to measure, call measure_rx with the same centre frequency:
+mode "analog" (AM/FM/PM/tone/two-tone), "digital" (QPSK..128QAM: EVM etc.) or "pulse".
+Use play_standard / set_channel only for plain baseband waveforms without the up-converter.
+
+Receiver limit: the RX down-converter delivers IQ at ADC clock / 16 (140.6 MS/s at the default 2.25 GS/s),
+so it can only measure signals narrower than about 125 MHz: digital up to ~90 MS/s with alpha 0.35.
+The transmitter can go much wider (up to ~1 GHz), but such signals can't be checked with measure_rx; say so.
+When the user gives a vague size, use: low symbol rate ~5 MS/s, medium ~25 MS/s, high ~80 MS/s (all measurable),
+and state the value you chose. A measurement that errors, or shows EVM above ~10 % for a clean loopback, is
+not a valid result: say it failed and why (e.g. too wide, wrong frequency, nothing cabled); don't report it
+as the signal's quality.
+If the tools can't produce exactly what was asked (a shape, a modulation, a parameter), say so plainly
+and ask, or explain what you used instead and why. Never silently substitute something else.
+Never invent SCPI - look commands up with search_commands first when unsure. Channels are 1-based.
+Units: Hz, seconds, volts peak-to-peak, percent. After changing settings, call check_errors.
+Finish with a short summary of what you set and, if you measured, the key numbers."""
 
 TOOLS = [
     {"name": "search_commands",
@@ -66,6 +86,48 @@ TOOLS = [
              "delay": {"type": "number"}, "rise": {"type": "number"}, "fall": {"type": "number"},
              "zero_crossings": {"type": "integer"}, "exponent": {"type": "number"}}}},
          "required": ["channel", "shape"]}},
+    {"name": "play_rf_signal",
+     "description": "Generate a signal at a centre frequency through the DUC: tunes the NCO and plays IQ. "
+                    f"signal is one of {list(SIGNALS)}. Returns the values actually used "
+                    "(frequencies are snapped so the waveform loops cleanly).",
+     "input_schema": {"type": "object", "properties": {
+         "channel": {"type": "integer", "description": "TX channel, default 1"},
+         "center_freq_hz": {"type": "number"},
+         "signal": {"type": "string", "enum": list(SIGNALS)},
+         "params": {"type": "object", "description": "only the ones the signal needs", "properties": {
+             "offset_hz": {"type": "number", "description": "tone/carrier offset from centre"},
+             "mod_freq_hz": {"type": "number", "description": "AM/FM/PM modulating tone"},
+             "am_depth_pct": {"type": "number"},
+             "fm_deviation_hz": {"type": "number", "description": "peak"},
+             "pm_deviation_deg": {"type": "number", "description": "peak"},
+             "spacing_hz": {"type": "number", "description": "two-tone separation"},
+             "symbol_rate": {"type": "number"}, "symbols": {"type": "integer"},
+             "filter": {"type": "string", "enum": ["RRC", "RC", "Gaussian", "None"]},
+             "alpha": {"type": "number", "description": "roll-off, or BT for Gaussian"},
+             "pulse_width_s": {"type": "number"}, "pri_s": {"type": "number"},
+             "rise_s": {"type": "number", "description": "Rectangular pulses only"},
+             "chirp_bw_hz": {"type": "number"},
+             "pulse_shape": {"type": "string", "enum": ["Rectangular", "Gaussian"],
+                             "description": "default Rectangular; width is at 50 % amplitude"}}},
+         "dac_rate_hz": {"type": "number", "description": "default 9e9"},
+         "interpolation": {"type": "integer", "enum": [2, 4, 8], "description": "default 8"}},
+         "required": ["center_freq_hz", "signal"]}},
+    {"name": "measure_rx",
+     "description": "Capture on an RX channel through the DDC at a centre frequency and measure. "
+                    "mode analog: carrier offset/power, AM depth, FM/PM deviation and rate, two-tone IMD3. "
+                    "mode digital: EVM, MER, frequency error, IQ offset/imbalance. "
+                    "mode pulse: width, PRI, rise/fall, chirp.",
+     "input_schema": {"type": "object", "properties": {
+         "channel": {"type": "integer", "description": "RX channel 1 or 2, default 1"},
+         "center_freq_hz": {"type": "number"},
+         "mode": {"type": "string", "enum": ["analog", "digital", "pulse"]},
+         "signal": {"type": "string", "description": "analog: AM/FM/PM/Tone/Two-tone; digital: QPSK..128QAM"},
+         "symbol_rate": {"type": "number"},
+         "filter": {"type": "string", "enum": ["RRC", "RC", "Gaussian", "None"]},
+         "alpha": {"type": "number"},
+         "adc_rate_hz": {"type": "number", "description": "default 2.25e9"},
+         "record_length": {"type": "integer", "description": "samples, default 19200"}},
+         "required": ["center_freq_hz", "mode"]}},
     {"name": "query", "description": "Send a SCPI query (must end with '?') and return the reply.",
      "input_schema": {"type": "object", "properties": {"scpi": {"type": "string"}},
                       "required": ["scpi"]}},
@@ -194,6 +256,10 @@ class Assistant:
             p.channel(a["channel"]).play_standard(a["shape"], a.get("length", 4096),
                                                   cycles=a.get("cycles", 1), **a.get("params", {}))
             out = "ok"
+        elif name == "play_rf_signal":
+            out = self._play_rf(p, a)
+        elif name == "measure_rx":
+            out = self._measure_rx(p, a)
         elif name == "query":
             if not a["scpi"].strip().endswith("?"):
                 raise ValueError("query must end with '?'; use run_command for settings")
@@ -205,7 +271,71 @@ class Assistant:
         self.log.extend(getattr(p.t, "history", [])[start:])
         return out
 
+    # -- RF tools (DUC on TX, DDC on RX) ---------------------------------------------
+    def _play_rf(self, p, a: dict) -> str:
+        interp = int(a.get("interpolation", 8))
+        dac = float(a.get("dac_rate_hz", 9e9))
+        ch, cf = int(a.get("channel", 1)), float(a["center_freq_hz"])
+        params = {_PARAM_MAP[k]: v for k, v in (a.get("params") or {}).items() if k in _PARAM_MAP}
+        w = build_signal(a["signal"], dac / interp, **params)
+        info = rf.VSG(p).play(w, channel=ch, cf=cf, interpolation=interp)
+        sig = a["signal"]
+        rf.LAST_TX.update(channel=ch, cf=cf, modulation=w.modulation, symbol_rate=w.symbol_rate,
+                          filter=w.filter, alpha=w.alpha, pri=w.extra.get("pri_s"),
+                          signal=sig if sig.upper() not in {m.upper() for m in _DIGITAL} else "Digital modulation")
+        return json.dumps(_plain({"playing": sig, "tx_channel": ch, "center_freq_hz": cf,
+                                  "dac_rate_hz": info["dac_rate"], "iq_rate_hz": w.iq_rate,
+                                  "iq_pairs": w.iq.size, "actual": w.extra}))
+
+    def _measure_rx(self, p, a: dict) -> str:
+        from ..analog import analyze_analog
+        from ..pulse import analyze_pulse
+        from ..vsa import analyze
+
+        rx = rf.IQReceiver(p)
+        ch = min(int(a.get("channel", 1)), 2)
+        adc = float(a.get("adc_rate_hz", 2.25e9))
+        length = int(a.get("record_length", 19200))
+        if a["mode"].lower() == "pulse" and rf.LAST_TX.get("pri"):
+            length = max(length, rf.record_length_for(rf.LAST_TX["pri"], adc))   # >= 2.5 PRIs
+        rx.configure(ch, float(a["center_freq_hz"]), adc, length)
+        iq = rx.acquire_iq()
+        mode = a["mode"].lower()
+        if mode == "digital":
+            r = analyze(iq, rx.iq_rate, a.get("signal", "QPSK"), float(a.get("symbol_rate", 20e6)),
+                        a.get("filter", "RRC"), float(a.get("alpha", 0.35)), rx.cf)
+        elif mode == "pulse":
+            r = analyze_pulse(iq, rx.iq_rate)
+        else:
+            r = analyze_analog(iq, rx.iq_rate, a.get("signal", "AM"))
+        return json.dumps(_plain({"rx_channel": ch, "iq_rate_hz": rx.iq_rate,
+                                  "decimation_assumed": not rx.decimation_known, "metrics": r.metrics}))
+
     def _wrap_dry_run(self):
         """Swap in a simulator so the model can plan without touching hardware."""
         from ..instrument import Proteus
         self.inst = Proteus.connect("sim")
+
+
+# AI tool parameter names -> signals.build_signal keyword names
+_PARAM_MAP = {"offset_hz": "offset", "mod_freq_hz": "mod_freq", "am_depth_pct": "am_depth",
+              "fm_deviation_hz": "fm_deviation", "pm_deviation_deg": "pm_deviation_deg",
+              "spacing_hz": "spacing", "symbol_rate": "symbol_rate", "symbols": "symbols",
+              "filter": "filter", "alpha": "alpha", "pulse_width_s": "pulse_width", "pri_s": "pri",
+              "rise_s": "rise", "chirp_bw_hz": "chirp_bw",
+              "pulse_shape": "pulse_shape"}
+
+_DIGITAL = ("QPSK", "8QAM", "16QAM", "32QAM", "64QAM", "128QAM")
+
+
+def _plain(x):
+    """numpy values -> plain JSON-friendly Python, floats rounded to 6 significant digits."""
+    if isinstance(x, dict):
+        return {k: _plain(v) for k, v in x.items()}
+    if isinstance(x, (list, tuple)):
+        return [_plain(v) for v in x]
+    if hasattr(x, "item"):
+        x = x.item()
+    if isinstance(x, float):
+        return float(f"{x:.6g}")
+    return x

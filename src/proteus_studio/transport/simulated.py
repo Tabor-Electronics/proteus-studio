@@ -20,10 +20,13 @@ RESPONSES = {
     ":INST:CHAN?": "1",
 }
 
+# Simulator assumptions (not hardware data): RX full scale per range, DDC decimation
+SIM_DDC_DECIMATION = 16
+DDC_MID = 16384
 # Simulator assumption: full-scale RX input (Vpp) per range. Not hardware data.
 _RANGE_VPP = {"HIGH": 1.0, "MED": 0.6, "LOW": 0.25}
 
-_HDR = re.compile(r"^\s*([:*]?[A-Za-z:]+)\s*(.*)$")
+_HDR = re.compile(r"^\s*([:*]?[A-Za-z][A-Za-z0-9:]*)\s*(.*)$")   # digits allowed: :NCO:CFR1
 
 
 class SimulatedTransport(Transport):
@@ -37,7 +40,8 @@ class SimulatedTransport(Transport):
         self.segments: dict[int, bytes] = {}
         self.history: list[str] = []  # handy in tests
         # digitizer (AWT) state: input n is looped back from AWG channel n
-        self.dig = {"freq": 5.4e9, "chan": 1, "frames": 1, "length": 19200, "range": "HIGH"}
+        self.dig = {"freq": 5.4e9, "chan": 1, "frames": 1, "length": 19200, "range": "HIGH",
+                    "ddc": "REAL", "ddc_cf": {1: 1e9, 2: 1e9}}
         self._rng = np.random.default_rng(1)
 
     def open(self) -> None:
@@ -94,14 +98,22 @@ class SimulatedTransport(Transport):
     def read_binary(self, cmd: str, num_bytes: int) -> bytes:
         self.history.append(cmd)
         if cmd.upper().startswith(":DIG:DATA:READ"):
+            if self.dig["ddc"] == "COMP":
+                return self._capture_ddc(num_bytes // 4).astype("<u4").tobytes()
             return self._capture(num_bytes // 2).astype("<u2").tobytes()
         return bytes(num_bytes)
 
     # -- digitizer -------------------------------------------------------------
     def _dig(self, hdr: str, arg: str) -> str:
         d = self.dig
-        if hdr == ":DIG:DATA:SIZE?":
-            return str(d["frames"] * d["length"] * 2)
+        if hdr == ":DIG:DATA:SIZE?":   # DDC complex: 32-bit words (sim assumption)
+            return str(d["frames"] * d["length"] * (4 if d["ddc"] == "COMP" else 2))
+        if hdr == ":DIG:DDC:DEC?":
+            return str(SIM_DDC_DECIMATION)
+        if hdr == ":DIG:DDC:MODE" and arg:
+            d["ddc"] = arg.upper()[:4]
+        if hdr.startswith(":DIG:DDC:CFR") and arg and hdr[-1].isdigit():
+            d["ddc_cf"][int(hdr[-1])] = float(arg)
         if hdr == ":DIG:FREQ?":
             return repr(d["freq"])
         if hdr == ":DIG:CHAN:RANG?":
@@ -134,3 +146,35 @@ class SimulatedTransport(Transport):
         v = np.interp(t, np.arange(len(wave) + 1), np.append(wave, wave[0])) * vpp / 2
         codes = 2048 + v / (_RANGE_VPP.get(d["range"], 1.0) / 2) * 2048 + noise
         return np.clip(np.round(codes), 0, 4095).astype(np.uint16)
+
+    def _capture_ddc(self, n_words: int) -> np.ndarray:
+        """DDC output for a loopback from TX channel N (DUC mode) to RX input N.
+
+        Baseband = TX IQ shifted by (TX NCO - RX NCO), at the RX IQ rate, with a random
+        time and phase offset per capture, a little noise and a small RX LO leakage.
+        """
+        d, ch = self.dig, self.dig["chan"]
+        n = n_words // 2
+        st = lambda h, default: self.state.get((ch, h), default)
+        rx_rate = d["freq"] / SIM_DDC_DECIMATION
+        noise = (self._rng.normal(0, 1, n) + 1j * self._rng.normal(0, 1, n)) * 10 ** (-55 / 20)
+        y = noise + 0.0015                                     # LO leakage, about -50 dBc
+        seg = int(st(":FUNC:MODE:SEGM", "0") or 0)
+        duc = st(":SOUR:MODE", "").upper().startswith("DUC")
+        if duc and st(":OUTP", "OFF").upper() in ("ON", "1") and seg in self.segments:
+            codes = np.frombuffer(self.segments[seg], dtype="<u2").astype(np.float64) / 32767.5 - 1
+            tx = codes[0::2] + 1j * codes[1::2]
+            interp = int(re.sub(r"\D", "", st(":SOUR:INT", "X8")) or 8)
+            tx_rate = float(st(":FREQ:RAST", "9e9")) / interp
+            df = float(st(":SOUR:NCO:CFR1", "1e9")) - d["ddc_cf"].get(ch, 1e9)
+            if abs(df) < rx_rate / 2:
+                t = self._rng.uniform(0, tx.size / tx_rate) + np.arange(n) / rx_rate
+                idx = (t * tx_rate) % tx.size
+                k = np.arange(tx.size + 1)
+                sig = np.interp(idx, k, np.append(tx.real, tx.real[0])) + \
+                    1j * np.interp(idx, k, np.append(tx.imag, tx.imag[0]))
+                y = y + 0.5 * sig * np.exp(1j * (2 * np.pi * df * t + self._rng.uniform(0, 2 * np.pi)))
+        out = np.empty(2 * n)
+        out[0::2] = np.round(y.real * DDC_MID) + DDC_MID
+        out[1::2] = np.round(y.imag * DDC_MID) + DDC_MID
+        return np.clip(out, 0, 2 * DDC_MID - 1).astype(np.uint32)

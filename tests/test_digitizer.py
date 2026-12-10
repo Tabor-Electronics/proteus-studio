@@ -77,6 +77,7 @@ def test_scope_panel_runs_on_simulator(qtbot=None):
     panel.start(single=True)
     panel.worker.wait(5000)
     QCoreApplication.processEvents()
+    panel._draw()                               # what the display timer does
     assert panel.tcurve.getData()[1] is not None
     panel.stop()
     p.close()

@@ -8,6 +8,9 @@ Proteus AWG. Instrument I/O goes through the unchanged `TEPAdmin.dll`, or over L
 - `src/proteus_studio/commands/wds_commands.json`: the 989 WDS command keys mapped to SCPI.
 - `src/proteus_studio/generated.py`: AUTO-GENERATED (`python tools/gen_api.py`). Never edit it by hand.
 - `src/proteus_studio/instrument.py`: the hand-written high-level API (`Proteus`, `Channel`).
+- `src/proteus_studio/analog.py`, `signals.py`: analog IQ signals (tone, two-tone, AM, FM, PM) with their analysis, and `build_signal()`, the one entry point for every TX: VSG signal (used by the GUI and the AI tools).
+- `src/proteus_studio/modulation.py`, `pulse.py`, `vsa.py`: pure-numpy signal generation and analysis behind TX: VSG and RX: VSA (no instrument needed; tested in `tests/test_rf.py`).
+- `src/proteus_studio/rf.py`: DUC (VSG) and DDC (IQReceiver) instrument paths, using the proven DUC/DDC SCPI sequence.
 - `src/proteus_studio/digitizer.py`: RX capture (AWT digitizer) used by the RX: Scope tab. Uses hardware-verified SCPI directly, see `docs/WDS_NOTES.md`.
 - `src/proteus_studio/standard_waves.py`: waveform math ported bit-exact from WDS.
 - `src/proteus_studio/ai/`: the in-app Claude assistant (tool-calling over the API).
