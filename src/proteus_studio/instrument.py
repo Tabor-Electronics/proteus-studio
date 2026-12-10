@@ -30,19 +30,31 @@ class _LockedTransport:
     """Wraps a transport so calls from different threads (e.g. the Scope tab's
     capture thread and the other tabs) never interleave on the wire."""
 
+    MAX_SENT = 20_000
+
     def __init__(self, t: Transport, lock: threading.RLock):
         self._t, self._lock = t, lock
+        #: every command sent, on any connection (LAN, DLL or simulator)
+        self.sent: list[str] = []
+
+    def _record(self, line: str):
+        self.sent.append(line)
+        if len(self.sent) > self.MAX_SENT:
+            del self.sent[: len(self.sent) - self.MAX_SENT]
 
     def send_scpi(self, cmd):
         with self._lock:
+            self._record(cmd)
             return self._t.send_scpi(cmd)
 
     def write_binary(self, header, data):
         with self._lock:
+            self._record(f"{header.rstrip('#')}<{len(data)} bytes of binary data>")
             return self._t.write_binary(header, data)
 
     def read_binary(self, cmd, num_bytes):
         with self._lock:
+            self._record(cmd)
             return self._t.read_binary(cmd, num_bytes)
 
     def __getattr__(self, name):  # open, close, history, segments, ...
@@ -118,8 +130,11 @@ class Channel:
 
     @contextmanager
     def _sel(self):
-        self.inst.run("INSTRUMENT_SELECT", self.n)
-        yield
+        # :INST:CHAN is the selector proven on hardware; the shared table's :INST:SEL gave
+        # error 208 (syntax error) on a P9484M. Hold the lock so nothing reselects in between.
+        with self.inst.lock:
+            self.inst.write(f":INST:CHAN {self.n}")
+            yield
 
     def _set(self, key, *v):
         with self._sel():

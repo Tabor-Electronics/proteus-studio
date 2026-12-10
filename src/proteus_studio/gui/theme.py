@@ -82,6 +82,34 @@ QCheckBox::indicator:checked {{ background: {GREEN}; border: 1px solid {GREEN}; 
 QCheckBox::indicator:unchecked {{ background: white; border: 1px solid #9DB8C6; border-radius: 2px; }}
 QCheckBox::indicator {{ width: 13px; height: 13px; }}
 
+QPushButton#modeBtn {{
+    background: white; color: {BLUE}; border: 1px solid {BLUE}; border-radius: 0; padding: 7px 14px;
+}}
+QPushButton#modeBtn[pos="first"] {{ border-top-left-radius: 5px; border-bottom-left-radius: 5px; }}
+QPushButton#modeBtn[pos="last"] {{ border-top-right-radius: 5px; border-bottom-right-radius: 5px; }}
+QPushButton#modeBtn:hover {{ background: #EAF4F8; }}
+QPushButton#modeBtn:checked {{ background: {BLUE}; color: white; }}
+QPushButton#linkBtn {{ background: transparent; color: {BLUE}; border: none; padding: 2px 6px;
+    font-weight: 600; text-decoration: underline; }}
+QWidget#statusStrip {{ background: #EEF3F6; border-bottom: 1px solid {GREY_LINE}; }}
+QLabel#stripTitle {{ color: {NAVY}; font-weight: 700; padding-right: 4px; }}
+QLabel#chip_direct, QLabel#chip_iq, QLabel#chip_rx {{ border-radius: 9px; padding: 2px 9px; }}
+QLabel#chip_direct {{ background: #DCEBF3; color: #004F71; }}
+QLabel#chip_iq {{ background: #E8F2D2; color: #3F5A08; }}
+QLabel#chip_rx {{ background: white; color: #33424D; border: 1px solid {GREY_LINE}; }}
+QWidget#pane_tx, QWidget#pane_rx {{ border-top-left-radius: 4px; border-top-right-radius: 4px; }}
+QWidget#pane_tx {{ background: {BLUE}; }}
+QWidget#pane_rx {{ background: #4E7A0C; }}
+QLabel#paneTitle {{ color: white; font-weight: 700; background: transparent; }}
+QPushButton#paneBtn {{ background: transparent; color: white; border: 1px solid #9CCBE0; padding: 2px 10px; }}
+QPushButton#paneBtn:hover {{ background: #0A86BA; }}
+QWidget#txSummary {{ background: #E6F1F7; border: 1px solid #B8D6E6; border-radius: 4px; }}
+QLabel#txTag {{ background: {BLUE}; color: white; font-weight: 700; border-radius: 3px; padding: 2px 6px; }}
+QLabel#aiChip {{ background: #DCEBF3; color: #004F71; font-weight: 600; border-radius: 4px; padding: 4px 8px; }}
+QSplitter::handle {{ background: {GREY_LINE}; }}
+QSplitter::handle:horizontal {{ width: 6px; }}
+QSplitter::handle:vertical {{ height: 6px; }}
+
 QLabel#sectionTitle {{ color: {NAVY}; font-weight: 700; padding-top: 6px; }}
 QLabel#readout {{
     font-family: Consolas, "Courier New", monospace; background: {NAVY_DEEP}; color: #E8F1F5;
@@ -142,4 +170,29 @@ def scrolling(widget, width: int):
     area.setFixedWidth(width + 14)          # room for the vertical scroll bar
     area.setStyleSheet("QScrollArea, QScrollArea > QWidget > QWidget { background: white; }")
     widget.setFixedWidth(width)
+    area.setProperty("settingsWidth", width)
     return area
+
+
+COMPACT_WIDTH = 190
+
+
+def compact(panel, on: bool) -> None:
+    """Narrow a panel's settings column (labels above their fields) to give the plots more room.
+
+    Used when TX and RX are shown side by side."""
+    from PySide6.QtWidgets import QBoxLayout, QFormLayout, QPushButton, QScrollArea
+
+    for area in panel.findChildren(QScrollArea):
+        width = area.property("settingsWidth")
+        if width is None:
+            continue
+        w = COMPACT_WIDTH if on else int(width)
+        area.setFixedWidth(w + 14)
+        area.widget().setFixedWidth(w)
+        for form in area.widget().findChildren(QFormLayout):
+            form.setRowWrapPolicy(QFormLayout.WrapAllRows if on else QFormLayout.DontWrapRows)
+        for box in area.widget().findChildren(QBoxLayout):     # rows of buttons stack when narrow
+            items = [box.itemAt(i).widget() for i in range(box.count())]
+            if len(items) > 1 and all(isinstance(w, QPushButton) for w in items):
+                box.setDirection(QBoxLayout.TopToBottom if on else QBoxLayout.LeftToRight)

@@ -18,6 +18,7 @@ RESPONSES = {
     ":SYST:TEMP?": "45.0",
     "*OPC?": "1",
     ":INST:CHAN?": "1",
+    ":SYST:INF:DAC?": "M0",          # 16-bit DAC at every rate, as a real P9484M reports
 }
 
 # Simulator assumptions (not hardware data): RX full scale per range, DDC decimation
@@ -38,6 +39,7 @@ class SimulatedTransport(Transport):
         self.state: dict[tuple[int, str], str] = {}
         self.channel = 1
         self.segments: dict[int, bytes] = {}
+        self.seg_bits: dict[int, int] = {}
         self.history: list[str] = []  # handy in tests
         # digitizer (AWT) state: input n is looped back from AWG channel n
         self.dig = {"freq": 5.4e9, "chan": 1, "frames": 1, "length": 19200, "range": "HIGH",
@@ -93,6 +95,8 @@ class SimulatedTransport(Transport):
         self.history.append(f"{header}<{len(data)} bytes>")
         seg = int(self.state.get((self.channel, ":TRAC:SEL"), "1"))
         self.segments[seg] = bytes(data)
+        # sample size follows the DAC mode the simulator reports (M0 = 16-bit, M1 = 8-bit)
+        self.seg_bits[seg] = 8 if RESPONSES.get(":SYST:INF:DAC?") == "M1" else 16
         return ScpiResult("")
 
     def read_binary(self, cmd: str, num_bytes: int) -> bytes:
@@ -137,8 +141,10 @@ class SimulatedTransport(Transport):
         seg = int(st(":FUNC:MODE:SEGM", "0") or 0)
         if st(":OUTP", "OFF").upper() not in ("ON", "1") or seg not in self.segments:
             return np.clip(np.round(2048 + noise), 0, 4095).astype(np.uint16)
-        wave = np.frombuffer(self.segments[seg], dtype="<u2").astype(np.float64)
-        wave = wave / 32767.5 - 1.0                          # -1..1
+        if self.seg_bits.get(seg, 16) == 8:
+            wave = np.frombuffer(self.segments[seg], dtype=np.uint8).astype(np.float64) / 127.5 - 1.0
+        else:
+            wave = np.frombuffer(self.segments[seg], dtype="<u2").astype(np.float64) / 32767.5 - 1.0
         awg_rate = float(st(":FREQ:RAST", "2.5e9"))
         vpp = float(st(":VOLT", "0.5"))
         # random start phase each capture, like a free-running real capture

@@ -31,7 +31,49 @@ from .modulation import IQWaveform
 INTERPOLATIONS = (2, 4, 8)
 
 #: what the TX: VSG last played, so the RX: VSA can match it with one click
+IQ_MAX_RATE = 2.5e9              # IQ samples are uploaded/played at <= 2.5 GS/s (16-bit DAC mode)
+DAC_MAX_RATE = 9e9               # DAC clock after interpolation
+
+
+def check_iq_rates(iq_rate: float, interpolation: int) -> None:
+    """IQ rules: IQ rate <= 2.5 GS/s; higher DAC clocks come only from interpolation (<= 9 GS/s)."""
+    if iq_rate > IQ_MAX_RATE * (1 + 1e-9):
+        need = next((k for k in INTERPOLATIONS if iq_rate * interpolation / k <= IQ_MAX_RATE), None)
+        hint = f"; use X{need} or more" if need else ""
+        raise ValueError(f"IQ sample rate {iq_rate / 1e9:g} GS/s is above the 2.5 GS/s IQ limit: "
+                         f"lower the DAC clock or raise the interpolation{hint}")
+    if iq_rate * interpolation > DAC_MAX_RATE * (1 + 1e-9):
+        raise ValueError(f"DAC clock {iq_rate * interpolation / 1e9:g} GS/s is above "
+                         f"{DAC_MAX_RATE / 1e9:g} GS/s")
+
+
 LAST_TX: dict = {}
+
+
+def tx_symbols(modulation: str, symbol_rate: float):
+    """The symbol pattern our VSG last played, if it matches what is being analysed (else None).
+
+    Lets the VSA settle which way round I and Q are (a square constellation can't on its own)."""
+    sym = LAST_TX.get("symbols")
+    if sym is None or str(LAST_TX.get("modulation", "")).upper() != modulation.upper():
+        return None
+    rs = LAST_TX.get("symbol_rate") or 0
+    return sym if rs and abs(rs - symbol_rate) <= 1e-6 * symbol_rate else None
+#: callables(kind) told when the AI plays something: kind "vsg" (LAST_TX) or "afg" (LAST_QUICKSTART).
+#: The GUI tabs use this to show what the AI set up.
+TX_LISTENERS: list = []
+#: last mode each TX channel was put in by Proteus Studio: "DIR" (AFG) or "DUC" (VSG / RF)
+CHANNEL_MODE: dict[int, str] = {}
+
+
+def notify_tx(kind: str) -> None:
+    for f in list(TX_LISTENERS):
+        try:
+            f(kind)
+        except RuntimeError:            # a closed tab's Qt object
+            TX_LISTENERS.remove(f)
+#: what TX: AFG last played (channel, fs, freq, length, cycles, shape, t)
+LAST_QUICKSTART: dict = {}
 DDC_MIDSCALE = 16384
 DEFAULT_DECIMATION = 16          # used only if :DIG:DDC:DEC? can't be read
 
@@ -40,6 +82,13 @@ def record_length_for(pri: float, adc_rate: float, decimation: int = DEFAULT_DEC
                       periods: float = 2.5, maximum: int = 2_000_000) -> int:
     """RX record length (multiple of 96) holding `periods` PRIs at the DDC output rate."""
     n = periods * pri * adc_rate / decimation * 2          # x2: I and Q words per sample
+    return int(min(maximum, max(960, -(-n // 96) * 96)))
+
+
+def record_length_for_symbols(symbol_rate: float, adc_rate: float, decimation: int = DEFAULT_DECIMATION,
+                              symbols: int = 400, maximum: int = 2_000_000) -> int:
+    """RX record length (multiple of 96) holding about `symbols` symbols at the DDC output rate."""
+    n = symbols * (adc_rate / decimation) / symbol_rate * 2   # x2: I and Q words per sample
     return int(min(maximum, max(960, -(-n // 96) * 96)))
 
 
@@ -53,17 +102,26 @@ class VSG:
              segment: int | None = None, six_db: bool = False, output: bool = True) -> dict:
         if interpolation not in INTERPOLATIONS:
             raise ValueError(f"interpolation must be one of {INTERPOLATIONS}")
+        check_iq_rates(w.iq_rate, interpolation)
         seg = segment or channel
         codes = w.interleaved_codes(16)
-        wr = self.inst.write
+        from .afg import _check  # same per-command error check as the AFG
+
+        def wr(cmd: str) -> None:
+            self.inst.write(cmd)
+            _check(self.inst, cmd)
+
         with self.inst.lock:
+            self.inst.write("*CLS")                      # start with an empty error queue
             wr(f":INST:CHAN {channel}")
             wr(":FREQ:RAST 2.5e9")                       # 16-bit DAC mode while writing
             wr(":INIT:CONT ON")
             wr(f":TRAC:DEF {seg},{codes.size}")
             wr(f":TRAC:SEL {seg}")
             self.inst.t.write_binary(":TRAC:DATA 0,#", codes.astype("<u2").tobytes())
+            _check(self.inst, f":TRAC:DATA ({codes.size * 2} bytes, interleaved IQ)")
             wr(":SOUR:MODE DUC")
+            CHANNEL_MODE[channel] = "DUC"
             wr(f":SOUR:INT X{interpolation}")
             wr(":SOUR:IQM ONE")
             wr(f":FREQ:RAST {w.iq_rate * interpolation:.12g}")

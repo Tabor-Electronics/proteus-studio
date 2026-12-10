@@ -31,10 +31,13 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from ... import rf
 from ...digitizer import ADC_MAX, ADC_MID, Digitizer, ScopeSettings, find_trigger, spectrum_dbfs
-from .. import theme
+from .. import rate, theme, threads
+from ..follow import FollowAI
 
 TITLE = "RX: Scope"
+VIEW = "direct"                    # paired view this panel lives in
 ORDER = 50
 
 TRIG_MODES = ("Free run", "Rising edge", "Falling edge")
@@ -42,8 +45,8 @@ TRIG_MODES = ("Free run", "Rising edge", "Falling edge")
 #: what "Defaults" puts back: capture settings, display, cursors and zoom
 DEFAULTS = {
     "channel": "1", "rate_gsps": 5.4, "length": 19200, "range": "HIGH",
-    "trig": "Rising edge", "level": ADC_MID, "fft": True, "cursors": True,
-    "x1": 1000, "x2": 3000, "y1": 1024, "y2": 3072,
+    "trig": "Rising edge", "level": ADC_MID, "fft": False, "cursors": True,
+    "x1": 1000, "x2": 3000, "y1": 1024, "y2": 3072, "rate": rate.DEFAULT_RATE,
 }
 
 
@@ -51,11 +54,14 @@ class _Capture(QThread):
     """Acquire + process in the background; hand the newest frame to the GUI."""
 
     failed = Signal(str)
+    ready = Signal(float)                       # digitizer configured: its actual sample rate
 
-    def __init__(self, dig: Digitizer, view):
+    def __init__(self, dig: Digitizer, view, settings=None):
         super().__init__()
         self.dig, self.view = dig, view          # view: dict of display settings
+        self.settings = settings                 # configured here, off the GUI thread
         self.single = False
+        self.period = 0.0                           # seconds between captures (0 = max)
         self._stop = threading.Event()
         self._lock = threading.Lock()
         self._latest = None
@@ -71,14 +77,18 @@ class _Capture(QThread):
 
     def run(self):
         try:
+            if self.settings is not None:        # instrument I/O never blocks the window
+                self.dig.configure(self.settings)
+                self.ready.emit(float(getattr(self.dig, "actual_rate", self.settings.sample_rate)))
             while not self._stop.is_set():
+                t0 = time.perf_counter()
                 frame = self._process(self.dig.acquire())
                 self.captures += 1
                 with self._lock:
                     self._latest = frame
                 if self.single:
                     break
-                time.sleep(0.001)                   # let the GUI thread run
+                rate.pace(t0, self.period, self._stop)   # honour 'Update rate'; let the GUI run
         except Exception as e:  # noqa: BLE001 - report instrument errors in the tab
             self.failed.emit(str(e))
 
@@ -95,11 +105,13 @@ class _Capture(QThread):
                 start, trig = i - pre, True
         frame = {"y": x[start:start + shown], "triggered": trig}
         if v["fft"]:
-            frame["f"], frame["db"] = spectrum_dbfs(x, self.dig.settings.sample_rate)
+            frame["f"], frame["db"] = spectrum_dbfs(x, getattr(self.dig, "actual_rate", self.dig.settings.sample_rate))
         return frame
 
 
-class Panel(QWidget):
+class Panel(FollowAI, QWidget):
+    follows = "afg"                          # play this kind from the AI -> copy TX and run
+
     def __init__(self, get_inst):
         super().__init__()
         self.get_inst = get_inst
@@ -120,10 +132,16 @@ class Panel(QWidget):
         self.trig.addItems(TRIG_MODES)
         self.trig.setCurrentText(self.view["trig"])
         self.level = QSpinBox(minimum=0, maximum=ADC_MAX, value=ADC_MID)
-        self.fft = QCheckBox("Show FFT", checked=True)
+        self.fft = QCheckBox("Show FFT", checked=DEFAULTS["fft"])
         self.cursors = QCheckBox("Cursors", checked=True)
+        self.update_rate = rate.combo(DEFAULTS["rate"])
+        self.update_rate.currentTextChanged.connect(self._rate_pick)
         self.run_btn, self.single_btn, self.stop_btn = (QPushButton(t) for t in ("Run", "Single", "Stop"))
         self.defaults_btn = QPushButton("Defaults")
+        self.match_btn = QPushButton("Copy settings from TX")
+        self.match_btn.setProperty("role", "secondary")
+        self.match_btn.setToolTip("Set channel, length and trigger to suit what TX: AFG or TX: VSG last played")
+        self.match_btn.clicked.connect(self.match_tx)
         self.defaults_btn.setToolTip("Reset every scope setting, the cursors and the zoom to their defaults")
         self.defaults_btn.clicked.connect(self.reset_defaults)
         self.run_btn.clicked.connect(lambda: self.start(single=False))
@@ -140,7 +158,7 @@ class Panel(QWidget):
         sections = [("Acquisition", [("RX channel", self.chan), ("Sample rate", self.rate),
                                      ("Length (samples)", self.length), ("Range", self.rng)]),
                     ("Trigger", [("Mode", self.trig), ("Level (code)", self.level)]),
-                    ("Display", [("", self.fft), ("", self.cursors)])]
+                    ("Display", [("Update rate", self.update_rate), ("", self.fft), ("", self.cursors)])]
         for name, rows in sections:
             form.addRow(QLabel(name, objectName="sectionTitle"))
             for label, w in rows:
@@ -150,6 +168,7 @@ class Panel(QWidget):
             btns.addWidget(b)
         left = QVBoxLayout()
         left.addLayout(form)
+        left.addWidget(self.match_btn)
         left.addLayout(btns)
         left.addWidget(self.defaults_btn)
         left.addWidget(self.status)
@@ -215,7 +234,15 @@ class Panel(QWidget):
             w.currentTextChanged.connect(self._capture_changed)
         self._update_readout()
 
+        self.fplot.setVisible(DEFAULTS["fft"])          # FFT starts off; tick Show FFT to see it
+        self._init_follow()
+
     # ---- defaults ---------------------------------------------------------------
+
+    def _rate_pick(self, text: str):
+        if self.worker is not None:
+            self.worker.period = rate.period(text)
+
     def reset_defaults(self):
         """Put every setting, cursor and the zoom back to DEFAULTS.
 
@@ -234,6 +261,7 @@ class Panel(QWidget):
         self.level.setValue(d["level"])
         self.fft.setChecked(d["fft"])
         self.cursors.setChecked(d["cursors"])
+        self.update_rate.setCurrentText(d["rate"])
         for w in widgets:
             w.blockSignals(False)
         for c, key in zip(self._cursor_items, ("x1", "x2", "y1", "y2")):
@@ -255,6 +283,40 @@ class Panel(QWidget):
         return ScopeSettings(channel=int(self.chan.currentText()), sample_rate=self.rate.value() * 1e9,
                              length=self.length.value(), range=self.rng.currentText())
 
+    def match_tx(self):
+        """Point the scope at whatever TX played last (AFG or VSG)."""
+        qs, vsg = rf.LAST_QUICKSTART, rf.LAST_TX
+        if not qs and not vsg:
+            self.status.setText("Play something on TX: AFG or TX: VSG first")
+            return
+        running = self.worker is not None and not self.worker.single
+        use_qs = bool(qs) and qs.get("t", 0) >= vsg.get("t", -1)
+        src = qs if use_qs else vsg
+        self.chan.setCurrentText(str(min(int(src["channel"]), 2)))
+        fs = self.rate.value() * 1e9
+        if use_qs:
+            if qs["freq"] > 0:                  # show about 5 periods, or the whole segment if it is shorter
+                span = 5 / qs["freq"] if qs["cycles"] >= 5 else qs["length"] / qs["fs"]
+                note = f"{qs['shape']} at {qs['freq'] / 1e6:.6g} MHz"
+                if qs["freq"] > fs / 2:
+                    note += f" (above this rate's Nyquist, {fs / 2e9:g} GHz: it will alias)"
+            else:                                # noise: one segment
+                span = qs["length"] / qs["fs"]
+                note = "noise"
+            if self.trig.currentText() != "Free run" or qs["freq"] > 0:
+                span *= 2                        # a triggered capture shows its second half
+            n = int(np.ceil(span * fs / 96.0) * 96)
+            self.length.setValue(int(min(max(n, 9600), self.length.maximum())))   # >= 9600 for a usable FFT
+            self.trig.setCurrentText("Rising edge" if qs["freq"] > 0 else "Free run")
+            self.level.setValue(ADC_MID)
+            msg = f"Copied from TX: AFG: CH{src['channel']}, {note}"
+        else:
+            msg = (f"Copied channel from TX: VSG (CH{src['channel']}). An IQ/RF signal at "
+                   f"{src['cf'] / 1e9:.4g} GHz is easier to read on RX: VSA")
+        if running:
+            self.start(False)
+        self.status.setText(msg)
+
     def start(self, single: bool = False):
         p = self.get_inst()
         if p is None:
@@ -265,25 +327,37 @@ class Panel(QWidget):
             if self.dig is None or self.dig.inst is not p:
                 self.dig = Digitizer(p)
             s = self.settings()
-            self.dig.configure(s)
-            self._fs = s.sample_rate
         except Exception as e:  # noqa: BLE001
             self.status.setText(f"Error: {e}")
             return
+        self._fs = s.sample_rate
         self._view_changed()
-        self.worker = _Capture(self.dig, self.view)
+        self.worker = _Capture(self.dig, self.view, s)
+        self.worker.ready.connect(self._configured)
+        self.worker.period = rate.period(self.update_rate.currentText())
         self.worker.single = single
         self.worker.failed.connect(lambda m: self.status.setText(f"Error: {m}"))
         self._frames, self._t0 = 0, time.perf_counter()
         self.worker.start()
         self._poll.start()
-        self.status.setText("Single…" if single else "Running")
+        self._rate_note = ""
+        self.status.setText("Setting up…")
+
+    def _configured(self, actual: float):
+        """The capture thread has set up the digitizer: use the rate it really runs at."""
+        s = self.worker.settings if self.worker is not None else None
+        if s is None:
+            return
+        self._fs = actual
+        if abs(actual - s.sample_rate) > 1e3:
+            self._rate_note = f" · digitizer runs at {actual / 1e9:.4g} GS/s, not {s.sample_rate / 1e9:.4g}"
+        self.status.setText(("Single…" if self.worker.single else "Running") + self._rate_note)
 
     def stop(self):
         self._poll.stop()
         if self.worker is not None:
             self.worker.stop()
-            self.worker.wait(3000)
+            threads.retire(self.worker)            # never destroy a capture that's still running
             self.worker = None
             self.status.setText("Stopped")
 
@@ -324,7 +398,7 @@ class Panel(QWidget):
         if dt >= 0.5:
             caps = self.worker.captures
             tag = "" if frame["triggered"] or self.view["trig"] == "Free run" else "  (no trigger)"
-            self.status.setText(f"Running: {self._frames / dt:.0f} screens/s, {caps / dt:.0f} captures/s{tag}")
+            self.status.setText(f"Running: {self._frames / dt:.0f} screens/s, {caps / dt:.0f} captures/s{tag}{getattr(self, '_rate_note', '')}")
             self._frames, self._t0, self.worker.captures = 0, time.perf_counter(), 0
         if self.worker is not None and self.worker.single:
             self._poll.stop()

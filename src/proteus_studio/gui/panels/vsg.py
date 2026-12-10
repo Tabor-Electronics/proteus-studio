@@ -7,9 +7,12 @@ table). "Download & play" sends the interleaved IQ pairs and sets up the DUC.
 """
 from __future__ import annotations
 
+import time
+
 import numpy as np
-from PySide6.QtCore import QTimer
+from PySide6.QtCore import QObject, QTimer, Signal
 from PySide6.QtWidgets import (
+    QAbstractSpinBox,
     QCheckBox,
     QComboBox,
     QDoubleSpinBox,
@@ -25,6 +28,7 @@ from PySide6.QtWidgets import (
 
 from ... import rf
 from ...analog import ANALOG, analyze_analog
+from ...impairments import IQ_KEYS, Impairments, impair_waveform
 from ...modulation import FILTERS, MODULATIONS
 from ...pulse import PULSE_SHAPES, analyze_pulse
 from ...signals import build_signal
@@ -32,10 +36,12 @@ from ...vsa import analyze, spectrum
 from .. import theme
 from ..fmt import eng
 from ..fourview import FourView
+from ..impair_dialog import ImpairmentsRow
 
 MAX_ANALYSIS_SAMPLES = 1 << 18      # analyse at most this much of a long waveform
 
 TITLE = "TX: VSG"
+VIEW = "iq"                        # paired view this panel lives in
 ORDER = 12
 
 SIGNALS = ("Digital modulation", "Pulse", *ANALOG)
@@ -46,6 +52,19 @@ def _spin(lo, hi, val, dec=3, suffix="", step=None):
     if step:
         w.setSingleStep(step)
     return w
+
+
+class _AiEcho(QObject):
+    """Carries 'the AI played something' from its worker thread to the GUI thread."""
+    changed = Signal(str)
+
+
+# build_signal keyword -> (widget attribute, scale from SI to the widget's unit)
+_PARAM_WIDGETS = {"offset": ("foff", 1e-6), "mod_freq": ("modf", 1e-6), "am_depth": ("depth", 1),
+                  "fm_deviation": ("fmdev", 1e-6), "pm_deviation_deg": ("pmdev", 1),
+                  "spacing": ("spacing", 1e-6), "symbol_rate": ("srate", 1e-6), "symbols": ("nsym", 1),
+                  "alpha": ("alpha", 1), "pulse_width": ("pw", 1e6), "pri": ("pri", 1e6),
+                  "rise": ("rise", 1e9), "chirp_bw": ("chirp", 1e-6)}
 
 
 class Panel(QWidget):
@@ -119,6 +138,8 @@ class Panel(QWidget):
                          ("PM deviation (peak)", self.pmdev), ("Tone spacing", self.spacing),
                          ("Offset from CF", self.foff)]:
             form.addRow(label, w)
+        self.impair = ImpairmentsRow("iq", changed=self._changed)
+        form.addRow("Impairments", self.impair)
         self._form = form
         btns = QHBoxLayout()
         btns.addWidget(self.play_btn)
@@ -146,6 +167,9 @@ class Panel(QWidget):
                   self.modf, self.depth, self.fmdev, self.pmdev, self.spacing):
             w.valueChanged.connect(self._changed)
         self.nsym.valueChanged.connect(self._changed)
+        self._echo = _AiEcho()
+        self._echo.changed.connect(self._from_ai)
+        rf.TX_LISTENERS.append(self._echo.changed.emit)
         for w in (self.interp, self.kind, self.mod, self.filt, self.pshape):
             w.currentTextChanged.connect(self._changed)
         self._changed()
@@ -175,7 +199,15 @@ class Panel(QWidget):
 
     def _changed(self, *_):
         self._show_rows()
-        self.iq_rate_lbl.setText(eng(self.iq_rate, "S/s"))
+        try:
+            rf.check_iq_rates(self.iq_rate, self.interpolation)
+            self.iq_rate_lbl.setText(eng(self.iq_rate, "S/s"))
+            self.iq_rate_lbl.setStyleSheet("")
+        except ValueError:
+            need = next((k for k in rf.INTERPOLATIONS if self.dac.value() * 1e9 / k <= rf.IQ_MAX_RATE), None)
+            hint = f": use X{need} or more" if need else ""
+            self.iq_rate_lbl.setText(f"{eng(self.iq_rate, 'S/s')}, above the 2.5 GS/s IQ limit{hint}")
+            self.iq_rate_lbl.setStyleSheet("color: #C0392B;")
         self._timer.start()
 
     def signal_name(self) -> str:
@@ -193,7 +225,8 @@ class Panel(QWidget):
                 "pulse_shape": self.pshape.currentText()}
 
     def build(self):
-        return build_signal(self.signal_name(), self.iq_rate, **self.params())
+        w = build_signal(self.signal_name(), self.iq_rate, **self.params())
+        return impair_waveform(w, Impairments.from_dict(self.impair.values, allowed=IQ_KEYS))
 
     def rebuild(self):
         try:
@@ -205,7 +238,8 @@ class Panel(QWidget):
             return
         self.wave = w
         self.play_btn.setEnabled(True)
-        self.status.setText("")
+        self.status.setText(getattr(self, "_ai_note", ""))     # keep "Set by the AI" once
+        self._ai_note = ""
         cf = self.cf.value() * 1e9
         v = self.view
         try:
@@ -232,7 +266,8 @@ class Panel(QWidget):
             else:
                 v.set_mode("digital", w.modulation, "Simulated quality")
                 iq = w.iq[:MAX_ANALYSIS_SAMPLES]
-                r = analyze(iq, w.iq_rate, w.modulation, w.symbol_rate, w.filter, w.alpha, cf)
+                r = analyze(iq, w.iq_rate, w.modulation, w.symbol_rate, w.filter, w.alpha, cf,
+                            ref_symbols=w.symbols)
                 v.show_digital(iq, w.iq_rate, r)
                 e = w.extra
                 rows = [("Symbols in waveform", w.symbols.size), ("IQ pairs", w.iq.size),
@@ -247,6 +282,17 @@ class Panel(QWidget):
             self.status.setText(f"Preview: {ex}")
 
     # ---- actions -------------------------------------------------------------------
+    def summary(self) -> str:
+        """One line for the collapsed TX bar."""
+        sig = self.kind.currentText()
+        what = f"{self.mod.currentText()} · {self.srate.value():g} MS/s" if sig == SIGNALS[0] else sig
+        imp = f" · + {self.impair.text()}" if self.impair.values else ""
+        return (f"TX{self.ch.value()} · {what} · {self.cf.value():g} GHz · "
+                f"DAC {self.dac.value():g} GS/s {self.interp.currentText()}{imp}")
+
+    def play_now(self):
+        self.play()
+
     def play(self):
         p = self.get_inst()
         if p is None:
@@ -264,9 +310,13 @@ class Panel(QWidget):
             self.status.setText(f"Error: {e}")
             return
         w = self.wave
+        rf.LAST_TX["t"] = time.monotonic()
         rf.LAST_TX.update(channel=self.ch.value(), cf=self.cf.value() * 1e9, modulation=w.modulation,
                           symbol_rate=w.symbol_rate, filter=w.filter, alpha=w.alpha,
-                          pri=w.extra.get("pri_s"), signal=self.kind.currentText())
+                          pri=w.extra.get("pri_s"), signal=self.kind.currentText(),
+                          dac_rate=self.dac.value() * 1e9, interpolation=self.interpolation,
+                          params=self.params(), impairments=dict(self.impair.values),
+                          symbols=w.symbols, source="tab")
         self.status.setText(f"Playing on TX{self.ch.value()} at {eng(self.cf.value() * 1e9, 'Hz')} "
                             f"(DAC {eng(info['dac_rate'], 'S/s')})")
 
@@ -275,3 +325,38 @@ class Panel(QWidget):
         if p is not None:
             rf.VSG(p).stop(self.ch.value())
             self.status.setText(f"TX{self.ch.value()} output off")
+
+    # ---- follow the AI ------------------------------------------------------------------
+    def _from_ai(self, kind: str):
+        """The AI played an IQ signal through the DUC: show its settings here."""
+        if kind != "vsg":
+            return
+        t = rf.LAST_TX
+        boxes = [w for w in self.findChildren(QWidget) if isinstance(w, (QComboBox, QAbstractSpinBox))]
+        for w in boxes:
+            w.blockSignals(True)
+        self.ch.setValue(int(t["channel"]))
+        self.cf.setValue(t["cf"] / 1e9)
+        if t.get("dac_rate"):
+            self.dac.setValue(t["dac_rate"] / 1e9)
+        if t.get("interpolation"):
+            self.interp.setCurrentText(f"X{t['interpolation']}")
+        self.kind.setCurrentText(t["signal"])
+        if t["signal"] == SIGNALS[0] and t.get("modulation"):
+            self.mod.setCurrentText(t["modulation"])
+        params = t.get("params") or {}
+        for key, (attr, scale) in _PARAM_WIDGETS.items():
+            if params.get(key) is not None:
+                w = getattr(self, attr)
+                w.setValue(int(params[key]) if isinstance(w, QSpinBox) else params[key] * scale)
+        if params.get("filter"):
+            self.filt.setCurrentText(params["filter"])
+        if params.get("pulse_shape"):
+            self.pshape.setCurrentText(params["pulse_shape"])
+        self.impair.set_values(t.get("impairments"))
+        for w in boxes:
+            w.blockSignals(False)
+        what = t["signal"] if t["signal"] != SIGNALS[0] else t.get("modulation")
+        self._ai_note = f"Set by the AI: {what} on TX{t['channel']} at {eng(t['cf'], 'Hz')}"
+        self.status.setText(self._ai_note)
+        self._changed()

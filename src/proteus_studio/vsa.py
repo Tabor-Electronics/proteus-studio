@@ -124,22 +124,49 @@ def _gain(r, pts):
 
 
 def _measure(r_raw: np.ndarray, pts: np.ndarray, f_hz: float, phi: float, symbol_rate: float):
-    """Decide symbols and fit r_raw = A*u + B*conj(u) + C with u = ideal rotated by the carrier."""
+    """Decide symbols and fit r_raw = A*u + B*conj(d)*rot + C, u = d*rot (ideal rotated by the carrier).
+
+    B/A is the IQ imbalance in the signal's frame, as a transmitter's impairment is specified."""
     n = np.arange(r_raw.size)
     rot = np.exp(1j * (2 * np.pi * f_hz / symbol_rate * n + phi))
     r = r_raw / rot
     r = r / np.sqrt(np.mean(np.abs(r) ** 2))
     d = _nearest(r / _gain(r, pts), pts)
     u = d * rot
-    M = np.column_stack([u, np.conj(u), np.ones_like(u)])
+    # Transmitter impairments live in the signal's own frame: the image term is conj(d) carried by the
+    # same carrier rotation (conj(u) would tie the IQ imbalance to the receiver's carrier phase).
+    # The origin offset (carrier leakage) sits still at the carrier: a constant in r_raw.
+    M = np.column_stack([u, np.conj(d) * rot, np.ones_like(u)])
     (A, B, C), *_ = np.linalg.lstsq(M, r_raw, rcond=None)
     rc = (r_raw - C) / (A * rot)                       # gain, phase, frequency, origin offset removed
     d = _nearest(rc, pts)
     return rc, d, (A, B, C)
 
 
+def orientation(d: np.ndarray, ref: np.ndarray) -> int | None:
+    """Quarter-turns (0..3) between decided symbols d and the transmitted pattern ref (one loop).
+
+    A square constellation looks the same turned by 90 degrees, so the receiver alone can't tell
+    I from Q; the sent symbols can. None if d doesn't match the pattern."""
+    ref = np.asarray(ref, complex)
+    L, n = ref.size, min(d.size, ref.size)
+    if L < 16 or n < 16:
+        return None
+    dp = np.zeros(L, complex)
+    dp[:n] = d[:n]
+    corr = np.fft.ifft(np.fft.fft(ref) * np.conj(np.fft.fft(dp)))     # sum ref[i+lag] conj(d[i])
+    peak = corr[np.argmax(np.abs(corr))]
+    if np.abs(peak) < 0.8 * np.sum(np.abs(d[:n]) ** 2):
+        return None
+    return int(np.round(-np.angle(peak) / (np.pi / 2))) % 4
+
+
 def analyze(iq: np.ndarray, iq_rate: float, modulation: str, symbol_rate: float,
-            filter: str = "RRC", alpha: float = 0.35, center: float = 0.0) -> VSAResult:
+            filter: str = "RRC", alpha: float = 0.35, center: float = 0.0,
+            ref_symbols: np.ndarray | None = None) -> VSAResult:
+    """ref_symbols: the transmitted symbol pattern, if known (e.g. our own VSG played it). It fixes
+    the sign of the IQ gain imbalance and quadrature error, which a symmetric constellation
+    otherwise leaves open."""
     pts = constellation(modulation)
     iq = np.asarray(iq, dtype=complex)
     bw = occupied_bandwidth(symbol_rate, filter, alpha)
@@ -196,6 +223,9 @@ def analyze(iq: np.ndarray, iq_rate: float, modulation: str, symbol_rate: float,
     r_raw = sample(tau)
     f_hz, phi = _carrier(r_raw, pts, symbol_rate)
     rc, d, (A, B, C) = _measure(r_raw, pts, f_hz, phi, symbol_rate)
+    k = orientation(d, ref_symbols) if ref_symbols is not None else None
+    if k is not None and k % 2:
+        B = -B                         # decided a quarter-turn off the sent symbols: I and Q swapped
 
     # 4. metrics
     err = rc - d
@@ -216,5 +246,6 @@ def analyze(iq: np.ndarray, iq_rate: float, modulation: str, symbol_rate: float,
         "Quadrature error (deg)": float(np.degrees(np.angle(q_axis / i_axis))),
         "Symbols analysed": int(rc.size),
         "Symbol timing (samples)": float(tau),
+        "IQ sign from": "TX symbols" if k is not None else "unresolved (constellation symmetry)",
     }
     return VSAResult(rc, d, err, m, f_spec, db_spec)

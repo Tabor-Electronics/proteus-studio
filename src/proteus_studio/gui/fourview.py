@@ -10,6 +10,7 @@ import numpy as np
 import pyqtgraph as pg
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import (
+    QFrame,
     QGridLayout,
     QHeaderView,
     QLabel,
@@ -30,6 +31,7 @@ UNITS = {"AM rate (Hz)": "Hz", "FM rate (Hz)": "Hz", "PM rate (Hz)": "Hz", "FM d
          "PRI (s)": "s", "PRF (Hz)": "Hz", "Rise time 10-90% (s)": "s", "Fall time 90-10% (s)": "s",
          "Bandwidth (Hz)": "Hz", "Symbol rate (Sym/s)": "Sym/s", "IQ sample rate (S/s)": "S/s"}
 
+GRID = "#1E3449"                   # faint row divider, close to the plots' grid lines
 MAX_TIME_POINTS = 200_000          # longer traces are decimated for drawing only
 
 
@@ -65,20 +67,33 @@ class FourView(QWidget):
         for it in (self.meas, self.ideal, self.ifreq):
             self.p_const.addItem(it)
 
+        # Styled to look like the three plots: same dark panel, centred title, plot font and colours.
         self.table = QTableWidget(0, 2)
         self.table.setHorizontalHeaderLabels(["Measurement", "Value"])
         self.table.verticalHeader().setVisible(False)
-        self.table.verticalHeader().setDefaultSectionSize(21)
+        self.table.verticalHeader().setDefaultSectionSize(22)
         self.table.horizontalHeader().setSectionResizeMode(0, QHeaderView.Stretch)
         self.table.horizontalHeader().setSectionResizeMode(1, QHeaderView.ResizeToContents)
-        self.table.setStyleSheet(f"QTableWidget {{ background: {theme.PLOT_BG}; color: #E8F1F5; "
-                                 f"gridline-color: #20384F; font-family: Consolas, monospace; }}"
-                                 f"QHeaderView::section {{ background: {theme.NAVY}; color: white; "
-                                 f"border: none; padding: 4px; }}")
-        box = QWidget()
+        self.table.horizontalHeader().setDefaultAlignment(Qt.AlignLeft | Qt.AlignVCenter)
+        self.table.horizontalHeaderItem(1).setTextAlignment(Qt.AlignRight | Qt.AlignVCenter)
+        self.table.setShowGrid(False)
+        self.table.setFrameShape(QFrame.NoFrame)
+        self.table.setFocusPolicy(Qt.NoFocus)
+        self.table.setSelectionMode(QTableWidget.NoSelection)
+        self.table.setEditTriggers(QTableWidget.NoEditTriggers)
+        self.table.setStyleSheet(
+            f"QTableWidget {{ background: {theme.PLOT_BG}; color: {theme.PLOT_FG}; border: none; }}"
+            f"QTableWidget::item {{ border-bottom: 1px solid {GRID}; padding: 0 8px; }}"
+            f"QHeaderView::section {{ background: {theme.PLOT_BG}; color: {theme.PLOT_FG}; border: none;"
+            f" border-bottom: 1px solid {theme.PLOT_FG}; padding: 3px 8px; }}")
+        box = QFrame(objectName="tableBox")
+        box.setStyleSheet(f"QFrame#tableBox {{ background: {theme.PLOT_BG}; }}")
         tb = QVBoxLayout(box)
-        tb.setContentsMargins(0, 0, 0, 0)
-        self.table_title = QLabel(table_title, objectName="sectionTitle")
+        tb.setContentsMargins(10, 6, 10, 10)
+        tb.setSpacing(6)
+        self.table_title = QLabel(table_title)
+        self.table_title.setAlignment(Qt.AlignCenter)
+        self.table_title.setStyleSheet(f"color: {theme.PLOT_FG}; font-size: 11pt; background: transparent;")
         tb.addWidget(self.table_title)
         tb.addWidget(self.table)
 
@@ -182,7 +197,24 @@ class FourView(QWidget):
         else:
             self.p_const.enableAutoRange(axis="x")
 
+    def show_message(self, text: str):
+        """One full-width, wrapped row: used for analysis errors."""
+        t = self.table
+        t.clearSpans()
+        t.setRowCount(1)
+        t.setWordWrap(True)
+        item = QTableWidgetItem(text)
+        t.setItem(0, 0, item)
+        t.setItem(0, 1, QTableWidgetItem(""))
+        t.setSpan(0, 0, 1, 2)
+        t.resizeRowToContents(0)
+        self._message = True
+
     def show_table(self, rows: list[tuple[str, object]]):
+        if getattr(self, "_message", False):
+            self.table.clearSpans()
+            self.table.setRowCount(0)
+            self._message = False
         if self.table.rowCount() != len(rows):
             self.table.setRowCount(len(rows))
         for i, (k, v) in enumerate(rows):

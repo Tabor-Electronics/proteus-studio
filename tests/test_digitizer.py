@@ -97,14 +97,14 @@ def test_scope_defaults_button_resets_settings():
     panel.length.setValue(960)
     panel.rng.setCurrentText("LOW")
     panel.trig.setCurrentText("Free run")
-    panel.fft.setChecked(False)
+    panel.fft.setChecked(True)                      # FFT is off by default
     panel.x1.setValue(5)
     panel.reset_defaults()
     d = scope.DEFAULTS
     assert panel.settings().channel == int(d["channel"])
     assert panel.settings().length == d["length"]
     assert panel.settings().range == d["range"]
-    assert panel.view["trig"] == d["trig"] and panel.view["fft"] is True
+    assert panel.view["trig"] == d["trig"] and panel.view["fft"] is False
     assert panel.x1.value() == d["x1"]
     del app
 

@@ -79,7 +79,7 @@ proteus-studio
 ```
 
 `pytest` runs the tests, `sine_out.py sim` plays a sine on the simulator, and
-`proteus-studio` opens the GUI (choose **sim**, then **Connect**).
+`proteus-studio` opens the GUI (choose **Simulation**, then **Connect**).
 
 ### Connect to a real Proteus
 
@@ -105,21 +105,47 @@ needed, then click **Connect**. The instrument's ID appears when connected.
 
 | Transport | Box next to it | Use it for |
 |---|---|---|
-| `sim` | leave empty | Trying the software with no hardware |
-| `dll` | PXI slot number, or empty for the first one found | A Proteus through Tabor's driver (`TEPAdmin.dll`) |
-| `lan` | the instrument's IP address, e.g. `192.168.1.50` | A Proteus on the network |
+| `Simulation` | leave empty | Trying the software with no hardware |
+| `DLL` | PXI slot number, or empty for the first one found | A Proteus through Tabor's driver (`TEPAdmin.dll`) |
+| `LAN` | the instrument's IP address, e.g. `192.168.1.50` | A Proteus on the network |
 
-Tabs follow the transceiver naming: **TX** tabs generate (AWG outputs), **RX**
-tabs analyse (digitizer inputs, AWT models).
+Don't know the IP? Click **Find on LAN…**. It checks the PC's ARP table, VISA's
+instrument list and every address on the local subnet (the whole 169.254.x.x range
+when the PC is cabled straight to the instrument), asks each for `*IDN?` on port 5025,
+and lists the Proteus units that answer. Double-click one to connect.
 
-| Tab | What it does |
+The window has two paired views, picked at the top:
+
+- **Direct · AFG + Scope:** waveforms built sample by sample and played directly, checked
+  with real samples on the scope.
+- **IQ · VSG + VSA:** IQ signals through the up-converter, analysed through the DDC.
+
+**Tools** holds TX: Channel, the AI assistant and the SCPI console. The **Instrument now**
+strip under the header shows what each TX channel and the RX side are doing, as set up by
+Proteus Studio. **Layout** shows a pair side by side, TX above RX, or one at a time (the
+default on screens narrower than 1600 px). **◂ Hide TX** folds the TX side to one line
+with a **Play** button, so the RX measurement displays get the whole width; **Show TX ▸**
+brings it back.
+
+**Impairments.** TX: AFG and TX: VSG each have one line, *Impairments: none · Edit…*. The AFG can
+add noise (SNR over the DAC band) and a spur; the VSG can add noise (SNR in the signal's band),
+IQ gain imbalance, quadrature error, carrier leakage, frequency offset and phase noise. Each IQ
+impairment shows up in RX: VSA as the matching measurement. The AI can set them too ("add 25 dB
+SNR noise and 2 degrees of quadrature error"). When our own VSG played the signal, the VSA uses
+the sent symbols to tell I from Q, so the sign of the gain imbalance and quadrature error is right. The **Ask AI** bar sends the current view's
+settings with your question; if the AI plays a signal from the other pair, the window
+switches to that view and says which channel changed mode.
+
+**TX** panels generate (AWG outputs), **RX** panels analyse (digitizer inputs, AWT models).
+
+| Panel | What it does |
 |---|---|
-| **TX: Quick Start** | Generate a standard waveform on a TX channel |
+| **TX: AFG** | Function generator: sine, square, triangle, ramp and other standard waveforms, set by frequency or by length and cycles, with a time and FFT preview. Builds every sample and plays it directly (no IQ or NCO), up to 9 GS/s. The sample size follows the model: 8-bit for P908x, 16-bit for the others |
 | **TX: Channel** | Sample clock, amplitude, offset and output on/off for a TX channel |
-| **TX: VSG** | Digital modulation (QPSK to 128QAM) or pulses through the DUC, at a centre frequency |
+| **TX: VSG** | Digital modulation (QPSK to 128QAM), pulses and analog modulation through the DUC, at a centre frequency. IQ samples run at up to 2.5 GS/s; higher DAC clocks (up to 9 GS/s) come from interpolation |
 | **RX: Scope** | Live display of an RX channel: time trace, FFT, cursors |
 | **RX: VSA** | Vector signal analyser on the DDC: spectrum, time, constellation, quality metrics |
-| **AI assistant** | Describe a setup in plain English (Claude or Gemini) |
+| **AI assistant** | Describe a setup in plain English (Claude or Gemini). Plain waveforms go through the AFG, modulated signals through the VSG, and that tab updates to show what was played. When the AI finishes, RX: Scope (AFG waveforms) or RX: VSA (IQ signals) copies the TX settings and runs. The **Ask AI** bar at the bottom works from every view |
 | **SCPI console** | Type any SCPI command or WDS key and see the reply |
 
 Click **Disconnect** before closing the window or unplugging the instrument.

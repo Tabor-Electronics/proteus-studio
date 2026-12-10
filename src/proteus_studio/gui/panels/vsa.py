@@ -31,16 +31,19 @@ from ...analog import ANALOG, analyze_analog
 from ...modulation import FILTERS, MODULATIONS
 from ...pulse import analyze_pulse
 from ...vsa import analyze, spectrum
-from .. import theme
+from .. import rate, theme, threads
 from ..fmt import eng
+from ..follow import FollowAI
 from ..fourview import FourView
 
 TITLE = "RX: VSA"
+VIEW = "iq"                        # paired view this panel lives in
 ORDER = 55
 
 MODES = ("Digital demod", "Pulse", "Analog demod")
 DEFAULTS = {"channel": 1, "cf_ghz": 2.2, "adc_gsps": 2.25, "length": 9600, "range": "HIGH",
-            "mode": MODES[0], "mod": "16QAM", "srate_msps": 20.0, "filter": "RRC", "alpha": 0.35}
+            "mode": MODES[0], "mod": "16QAM", "srate_msps": 20.0, "filter": "RRC", "alpha": 0.35,
+            "rate": rate.DEFAULT_RATE}
 
 def _spin(lo, hi, val, dec=3, suffix="", step=None):
     w = QDoubleSpinBox(decimals=dec, minimum=lo, maximum=hi, value=val, suffix=suffix)
@@ -51,11 +54,14 @@ def _spin(lo, hi, val, dec=3, suffix="", step=None):
 
 class _Capture(QThread):
     failed = Signal(str)
+    ready = Signal()                            # receiver configured
 
-    def __init__(self, rx: rf.IQReceiver, cfg: dict):
+    def __init__(self, rx: rf.IQReceiver, cfg: dict, setup=None):
         super().__init__()
         self.rx, self.cfg = rx, cfg
+        self.setup = setup                       # configure(...) args, run here, off the GUI thread
         self.single = False
+        self.period = 0.0                           # seconds between captures (0 = max)
         self._stop = threading.Event()
         self._lock = threading.Lock()
         self._latest = None
@@ -71,14 +77,18 @@ class _Capture(QThread):
 
     def run(self):
         try:
+            if self.setup is not None:            # instrument I/O never blocks the window
+                self.rx.configure(*self.setup)
+                self.ready.emit()
             while not self._stop.is_set():
+                t0 = time.perf_counter()
                 frame = self._process(self.rx.acquire_iq())
                 self.captures += 1
                 with self._lock:
                     self._latest = frame
                 if self.single:
                     break
-                time.sleep(0.001)                   # let the GUI thread run
+                rate.pace(t0, self.period, self._stop)   # honour 'Update rate'; let the GUI run
         except Exception as e:  # noqa: BLE001
             self.failed.emit(str(e))
 
@@ -88,7 +98,8 @@ class _Capture(QThread):
         frame = {"iq": iq, "rate": rate, "mode": c["mode"], "error": None}
         try:
             if c["mode"] == MODES[0]:
-                frame["vsa"] = analyze(iq, rate, c["mod"], c["srate"], c["filter"], c["alpha"], self.rx.cf)
+                frame["vsa"] = analyze(iq, rate, c["mod"], c["srate"], c["filter"], c["alpha"], self.rx.cf,
+                                       ref_symbols=rf.tx_symbols(c["mod"], c["srate"]))
             elif c["mode"] == MODES[2]:
                 frame["analog"] = analyze_analog(iq, rate, c["analog"])
                 frame["spec"] = spectrum(iq, rate, self.rx.cf)
@@ -101,7 +112,9 @@ class _Capture(QThread):
         return frame
 
 
-class Panel(QWidget):
+class Panel(FollowAI, QWidget):
+    follows = "vsg"                          # play this kind from the AI -> copy TX and run
+
     def __init__(self, get_inst):
         super().__init__()
         self.get_inst = get_inst
@@ -147,6 +160,8 @@ class Panel(QWidget):
         self.status = QLabel("Stopped")
         self.status.setWordWrap(True)
         self.rate_lbl = QLabel()
+        self.update_rate = rate.combo(d["rate"])
+        self.update_rate.currentTextChanged.connect(self._rate_pick)
 
         form = QFormLayout()
         self._digital = []
@@ -165,6 +180,8 @@ class Panel(QWidget):
             form.addRow(label, w)
             self._digital.append(w)
         form.addRow("Signal", self.analog)
+        section("Display")
+        form.addRow("Update rate", self.update_rate)
         self._form = form
         btns = QHBoxLayout()
         for b in (self.run_btn, self.single_btn, self.stop_btn):
@@ -205,7 +222,10 @@ class Panel(QWidget):
         self._mode_changed(self.mode.currentText())
         self._rate_changed()
 
+        self._init_follow()
+
     # ---- settings ------------------------------------------------------------------
+
     def _rate_changed(self, *_):
         dec = self.rx.decimation if self.rx else rf.DEFAULT_DECIMATION
         known = "" if (self.rx and self.rx.decimation_known) else " (assumed)"
@@ -255,6 +275,10 @@ class Panel(QWidget):
         self.status.setText("Settings copied from TX: VSG")
         self._capture_changed()
 
+    def _rate_pick(self, text: str):
+        if self.worker is not None:
+            self.worker.period = rate.period(text)
+
     def reset_defaults(self):
         running = self.worker is not None and not self.worker.single
         self.stop()
@@ -269,6 +293,7 @@ class Panel(QWidget):
         self.srate.setValue(d["srate_msps"])
         self.filt.setCurrentText(d["filter"])
         self.alpha.setValue(d["alpha"])
+        self.update_rate.setCurrentText(d["rate"])
         self.view.autorange()
         if running:
             self.start(False)
@@ -276,35 +301,52 @@ class Panel(QWidget):
             self.status.setText("Settings reset to defaults")
 
     # ---- run control -----------------------------------------------------------------
+    def _auto_length(self) -> str:
+        """Lengthen the record so digital demod gets ~400 symbols (and pulses 2.5 PRIs)."""
+        dec = self.rx.decimation if self.rx else rf.DEFAULT_DECIMATION
+        if self.mode.currentText() == MODES[0]:
+            need = rf.record_length_for_symbols(self.srate.value() * 1e6, self.adc.value() * 1e9, dec)
+        else:
+            return ""
+        if need > self.length.value():
+            self.length.setValue(min(need, self.length.maximum()))
+            return f" (record length raised to {self.length.value()} to hold enough symbols)"
+        return ""
+
     def start(self, single=False):
         p = self.get_inst()
         if p is None:
             self.status.setText("Not connected")
             return
         self.stop()
-        try:
-            if self.rx is None or self.rx.inst is not p:
-                self.rx = rf.IQReceiver(p)
-            self.rx.configure(int(self.ch.currentText()), self.cf.value() * 1e9, self.adc.value() * 1e9,
-                              self.length.value(), self.rng.currentText())
-        except Exception as e:  # noqa: BLE001
-            self.status.setText(f"Error: {e}")
-            return
-        self._rate_changed()
-        self._cfg_changed()
-        self.worker = _Capture(self.rx, self.cfg)
+        note = self._auto_length()
+        if self.rx is None or self.rx.inst is not p:
+            self.rx = rf.IQReceiver(p)
+        setup = (int(self.ch.currentText()), self.cf.value() * 1e9, self.adc.value() * 1e9,
+                 self.length.value(), self.rng.currentText())
+        self._cfg_changed()                       # analysis settings: no instrument I/O
+        self.worker = _Capture(self.rx, self.cfg, setup)
+        self.worker.ready.connect(lambda n=note, w=self.worker: self._configured(w, n))
+        self.worker.period = rate.period(self.update_rate.currentText())
         self.worker.single = single
         self.worker.failed.connect(lambda m: self.status.setText(f"Error: {m}"))
         self._frames, self._t0 = 0, time.perf_counter()
         self.worker.start()
         self._poll.start()
-        self.status.setText("Single…" if single else "Running")
+        self.status.setText("Setting up…" + note)
+
+    def _configured(self, worker, note: str):
+        """The capture thread has set up the DDC: show the real IQ rate."""
+        if worker is not self.worker:
+            return
+        self._rate_changed()
+        self.status.setText(("Single…" if worker.single else "Running") + note)
 
     def stop(self):
         self._poll.stop()
         if self.worker is not None:
             self.worker.stop()
-            self.worker.wait(5000)
+            threads.retire(self.worker)            # never destroy a capture that's still running
             self.worker = None
             self.status.setText("Stopped")
 
@@ -336,8 +378,9 @@ class Panel(QWidget):
             v.show_iq(iq, rate)
             rows = []
         if fr["error"]:
-            rows = [("Analysis", fr["error"])]
-        v.show_table(rows)
+            v.show_message(f"Can't analyse this capture: {fr['error']}")
+        else:
+            v.show_table(rows)
 
         self._frames += 1
         dt = time.perf_counter() - self._t0

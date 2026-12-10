@@ -140,3 +140,63 @@ def test_ai_tool_makes_a_gaussian_pulse():
         assert out["actual"]["shape"] == "Gaussian"
         m = json.loads(a._run_tool("measure_rx", {"center_freq_hz": 1e9, "mode": "pulse"}))["metrics"]
         assert m["Pulse shape"].startswith("Bell") and abs(m["Pulse width (s)"] - 10e-6) < 0.1e-6
+
+
+def test_network_failures_get_a_plain_explanation():
+    import socket
+
+    from proteus_studio.gui.panels.assistant import explain_error
+    msg = explain_error(socket.gaierror(11001, "getaddrinfo failed"))
+    assert "can't reach the AI service" in msg and "instrument connection is fine" in msg
+    assert explain_error(ValueError("bad value")) == "Error: bad value"
+
+
+def test_scpi_log_works_on_connections_without_history():
+    """LAN/DLL transports keep no history; the AI's 'SCPI sent' list must still fill."""
+    from proteus_studio.instrument import Proteus as P
+    from proteus_studio.transport.simulated import SimulatedTransport
+
+    class NoHistory:                     # behaves like a LAN transport: no .history attribute
+        def __init__(self):
+            self._sim = SimulatedTransport()
+
+        def __getattr__(self, name):
+            if name == "history":
+                raise AttributeError(name)
+            return getattr(self._sim, name)
+
+    t = NoHistory()
+    t.open()
+    p = P(t)
+    a = Assistant(p, client=FakeClient([[_tool("1", "set_channel", {"channel": 1, "output_on": True})],
+                                        [NS(type="text", text="ok")]]))
+    a.ask("output on")
+    assert ":OUTP ON" in a.log
+
+
+def test_scpi_list_defaults_off_for_real_instruments():
+    import pytest
+    QtWidgets = pytest.importorskip("PySide6.QtWidgets")
+    import os
+    os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
+    from proteus_studio.gui.panels.assistant import Panel, is_simulator
+    from proteus_studio.instrument import Proteus as P
+
+    class FakeHardware:                  # stands in for a LAN connection
+        def __init__(self):
+            self.sent = []
+
+    app = QtWidgets.QApplication.instance() or QtWidgets.QApplication([])
+    with Proteus.connect("sim") as sim:
+        assert is_simulator(sim)
+    hw = P.__new__(P)
+    hw.t = FakeHardware()
+    assert not is_simulator(hw)
+    panel = Panel(lambda: hw)
+    panel.show_scpi.setChecked(False)               # what send() picks for hardware
+    panel._show("reply", [":OUTP ON"], {})
+    assert "SCPI sent" not in panel.out.toPlainText()
+    panel.show_scpi.setChecked(True)
+    panel._show("reply", [":OUTP ON"], {})
+    assert "SCPI sent" in panel.out.toPlainText()
+    del app

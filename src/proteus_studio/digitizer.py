@@ -56,6 +56,7 @@ class Digitizer:
         with self.inst.lock:
             w(":DIG:INIT OFF")
             w(":DIG:MODE SING")
+            w(":DIG:DDC:MODE REAL")                # direct samples: undo the VSA's complex DDC
             w(f":DIG:FREQ {s.sample_rate:g}")
             w(f":DIG:CHAN:SEL {s.channel}")
             w(":DIG:CHAN:STATE ENAB")
@@ -66,6 +67,11 @@ class Digitizer:
             w(":DIG:DATA:SEL ALL")
             w(":DIG:DATA:TYPE FRAM")
             self.num_bytes = int(float(self.inst.query(":DIG:DATA:SIZE?")))
+            # use the rate the digitizer actually runs at, in case it didn't accept the request
+            try:
+                self.actual_rate = float(self.inst.query(":DIG:FREQ?"))
+            except (ValueError, TypeError):
+                self.actual_rate = s.sample_rate
         if self.num_bytes <= 0:
             raise RuntimeError("digitizer reported a data size of 0 bytes")
         self.settings = s

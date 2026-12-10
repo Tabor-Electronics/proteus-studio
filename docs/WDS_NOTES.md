@@ -57,7 +57,16 @@ is `src/proteus_studio/commands/wds_commands.json`.
    `:INST:CHAN`. Check which one current firmware accepts.
 2. **Shared command table:** some keys (`:FUNC:SHAP`, `:MOD:TYPE`, etc.) belong to older
    Tabor series and are not Proteus commands. Mark them as panels get built.
-3. **8-bit models (P908x)** need uint8 sample data.
+3. **DAC sample size is model-dependent.** The AFG decides by model (`*IDN?`): P908x take
+   8-bit samples, all other Proteus models 16-bit at every rate. `:SYST:INF:DAC?` is only asked
+   for a model it doesn't recognise, because on a P9484M its answer changed with the
+   instrument's state (see below). For the 8-bit models (P908x, e.g. P9082), check in the
+   manual or on a unit:
+   - what `:SYST:INF:DAC?` means and returns;
+   - the 8-bit data format (assumed one unsigned byte per sample, 0-255, mid-scale 128);
+   - the segment length step in 8-bit mode (the AFG uses multiples of 64 samples);
+   - whether the DUC (IQ mode) exists and what sample size its interleaved IQ takes:
+     the VSG always sends 16-bit interleaved I,Q today.
 4. **System info queries:** confirm each `SYSTEM_*` / `*_REV` key returns the field its
    name says.
 5. **PXIe download path:** confirm sample data reaches the instrument when downloading
@@ -80,5 +89,17 @@ is `src/proteus_studio/commands/wds_commands.json`.
     assumed: check the VSA's IQ sample rate against a known tone.
 11. **RX channel 2 DDC:** uses `:DIG:DDC:CFR2` / `:DIG:DDC:PHAS2`; the proven script only
     used channel 1.
+
+## Confirmed on hardware
+
+- **P9484M, firmware 1.240.36, LAN:** direct-mode (AFG) playback at 9 GS/s plays 16-bit
+  samples cleanly (1 GHz sine, 1,152 samples). 8-bit data at 9 GS/s is refused (error 205,
+  or "unfinished operation") or comes out garbled.
+- **P9484M:** `:SYST:INF:DAC?` answered `M0` once (with the channel still at X8 interpolation)
+  and `M1` later (after direct-mode playback at 9 GS/s). What M0/M1 mean needs checking in
+  the manual; it is not used to pick the AFG sample size for known models.
+- **P9484M:** `:SOUR:MODE DIR` does not reset interpolation. After DUC use, `:SOUR:INT?` still
+  reads `X8` and a direct-mode waveform plays at 1/8 of `:FREQ:RAST`. The AFG sends
+  `:SOUR:INT NONE` before setting the rate.
 
 Record anything confirmed on hardware here.
