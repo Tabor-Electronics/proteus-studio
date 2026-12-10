@@ -38,8 +38,28 @@ now: those paths point at the proteus_driver modules. New code should import pro
 
 ## Install
 
-Proteus Studio needs **proteus-driver** installed first. Clone both repositories side by
-side in the same folder (for example `PycharmProjects`):
+Proteus Studio runs on **proteus-driver**, which has to be installed first.
+
+### Quick install (to use it)
+
+No cloning needed. In an **Anaconda Prompt**:
+
+```bat
+conda create -n proteus-studio python=3.12 -y
+conda activate proteus-studio
+pip install "proteus-driver[dll,lan] @ git+https://github.com/Tabor-Electronics/proteus-driver"
+pip install "proteus-studio[dll,lan,gui,ai] @ git+https://github.com/Tabor-Electronics/proteus-studio"
+proteus-studio
+```
+
+To update later, run the two `pip install` lines again with `--upgrade`.
+
+The packages aren't on PyPI yet, so a plain `pip install proteus-driver` doesn't work yet.
+Publishing there (and then on conda-forge) is planned; these commands will get shorter then.
+
+### Development install (to change the code)
+
+Clone both repositories side by side in the same folder (for example `PycharmProjects`):
 
 ```bat
 cd %USERPROFILE%\PycharmProjects
@@ -78,6 +98,10 @@ Next time, you only need:
 conda activate proteus-studio
 cd %USERPROFILE%\PycharmProjects\proteus-studio
 ```
+
+After `git pull` in a cloned repo, nothing needs reinstalling: editable installs (`-e`) run
+the code in place. The one exception is a change of version number in `pyproject.toml`: then run
+`pip install -e .` in that repo again so pip sees the new version.
 
 ### Option B: Standalone Python (venv)
 

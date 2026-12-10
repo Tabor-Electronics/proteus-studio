@@ -2,8 +2,18 @@
 
 ## Install (Anaconda)
 
-Proteus Studio runs on the **proteus-driver** package, so both repositories sit side by side
-in `PycharmProjects`. In **Anaconda Prompt**:
+Proteus Studio runs on the **proteus-driver** package, which is installed first.
+
+**To use it**, install both straight from GitHub. In **Anaconda Prompt**:
+
+```
+conda create -n proteus-studio python=3.12 -y
+conda activate proteus-studio
+pip install "proteus-driver[dll,lan] @ git+https://github.com/Tabor-Electronics/proteus-driver"
+pip install "proteus-studio[dll,lan,gui,ai] @ git+https://github.com/Tabor-Electronics/proteus-studio"
+```
+
+**To change the code**, clone both repositories side by side in `PycharmProjects` instead:
 
 ```
 cd %USERPROFILE%\PycharmProjects
@@ -14,6 +24,10 @@ cd proteus-studio
 pip install -e "..\proteus-driver[dll,lan,dev]"
 pip install -e ".[dll,lan,gui,dev]"
 ```
+
+After `git pull` in a cloned repo, nothing needs reinstalling: editable installs (`-e`) run
+the code in place. The one exception is a change of version number in `pyproject.toml`: then run
+`pip install -e .` in that repo again so pip sees the new version.
 
 Add `ai` to the list (`".[dll,lan,gui,dev,ai]"`) to use the AI assistant. The
 [README](../../README.md) has the alternatives.
