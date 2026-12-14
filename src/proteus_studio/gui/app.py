@@ -24,6 +24,7 @@ from PySide6.QtCore import QObject, Qt, QTimer, Signal
 from PySide6.QtWidgets import (
     QApplication,
     QButtonGroup,
+    QCheckBox,
     QComboBox,
     QHBoxLayout,
     QLabel,
@@ -105,8 +106,20 @@ class MainWindow(QMainWindow):
         self.find_btn = QPushButton("Find on LAN…")
         self.find_btn.setToolTip("Scan the network for Proteus units, like WDS does")
         self.find_btn.clicked.connect(self.find_lan)
+        # extra subnet for Find on LAN (e.g. a lab network behind a router), shown when ticked
+        self.subnet_chk = QCheckBox("Select Subnet")
+        self.subnet_chk.setToolTip("Find on LAN scans this PC's network. Tick to also scan "
+                                   "another subnet")
+        self.subnet = QLineEdit()
+        self.subnet.setPlaceholderText("e.g. 192.168.55")
+        self.subnet.setToolTip("Subnet to scan as well: 192.168.55, 192.168.55.* or "
+                               "192.168.55.0/24")
+        self.subnet.setMinimumWidth(120)
+        self.subnet.setVisible(False)
+        self.subnet_chk.toggled.connect(self.subnet.setVisible)
         self.status = QLabel("Disconnected", objectName="connStatus")
-        for w in (QLabel("Transport:"), self.kind, self.addr, self.find_btn, self.btn):
+        for w in (QLabel("Transport:"), self.kind, self.addr, self.subnet_chk, self.subnet,
+                  self.find_btn, self.btn):
             bar.addWidget(w)
 
         # ---- "Instrument now" strip ----------------------------------------------------
@@ -291,12 +304,21 @@ class MainWindow(QMainWindow):
             self.status.setText(f"Error: {e}")
 
     def find_lan(self):
-        from .discover_dialog import DiscoverDialog
+        from .discover_dialog import DiscoverDialog, subnet_hosts
 
+        extra: list[str] = []
+        if self.subnet_chk.isChecked():
+            try:
+                extra = subnet_hosts(self.subnet.text())
+                if not extra:
+                    raise ValueError("Type a subnet to scan, e.g. 192.168.55")
+            except ValueError as e:
+                self.status.setText(f"Error: {e}")
+                return
         hint = self.addr.text().strip() if self.kind.currentData() == "lan" else ""
         if not self.inst:                          # searching the LAN means we want LAN
             self.kind.setCurrentText("LAN")
-        dlg = DiscoverDialog(self, hint=hint)
+        dlg = DiscoverDialog(self, hint=hint, subnet=extra)
         if dlg.exec() and dlg.host:
             if self.inst:
                 self.toggle()                      # disconnect the current instrument first

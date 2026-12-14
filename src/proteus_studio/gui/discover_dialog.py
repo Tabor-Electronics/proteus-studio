@@ -1,6 +1,7 @@
 """'Find on LAN' dialog: scans for Proteus units and lists them as they answer."""
 from __future__ import annotations
 
+import ipaddress
 import threading
 
 from proteus_driver.transport import discovery
@@ -19,6 +20,32 @@ from PySide6.QtWidgets import (
 # Scan threads still winding down after their dialog closed. Keeping a reference here
 # stops Qt destroying a running thread (which aborts the whole app).
 _RUNNING: set[QThread] = set()
+
+#: largest extra subnet we sweep (a /16 is 65,534 addresses, like the link-local sweep)
+MIN_PREFIX = 16
+
+
+def subnet_hosts(text: str) -> list[str]:
+    """Addresses in a subnet typed by the user; [] if the text is empty.
+
+    Accepts "192.168.55.0/24", "192.168.55.66/24" (host bits ignored), "192.168.55"
+    or "192.168.55.*" (both a /24). Raises ValueError for anything else.
+    """
+    s = text.strip()
+    if not s:
+        return []
+    s = s.removesuffix(".*").removesuffix(".")
+    if "/" not in s:
+        if s.count(".") != 2:
+            raise ValueError(f"Not a subnet: {text!r} (try 192.168.55.0/24)")
+        s += ".0/24"
+    try:
+        net = ipaddress.IPv4Network(s, strict=False)
+    except ValueError as e:
+        raise ValueError(f"Not a subnet: {text!r} (try 192.168.55.0/24)") from e
+    if net.prefixlen < MIN_PREFIX:
+        raise ValueError(f"{net} is too large to scan; use /{MIN_PREFIX} or smaller")
+    return [str(h) for h in net.hosts()]
 
 
 class _Scanner(QObject):
@@ -40,7 +67,7 @@ class _Scanner(QObject):
 class DiscoverDialog(QDialog):
     """Returns the chosen host in `self.host` when accepted."""
 
-    def __init__(self, parent=None, hint: str = ""):
+    def __init__(self, parent=None, hint: str = "", subnet: list[str] | None = None):
         super().__init__(parent)
         self.setWindowTitle("Find Proteus on LAN")
         self.resize(460, 320)
@@ -69,7 +96,8 @@ class DiscoverDialog(QDialog):
         row.addWidget(cancel)
         row.addWidget(self.connect_btn)
         lay.addLayout(row)
-        self._extra = [hint] if hint else []
+        # probed before the local sweep: the typed IP, then the chosen extra subnet
+        self._extra = ([hint] if hint else []) + list(subnet or [])
         # Track the scan with our own flag and stop event: the QThread and _Scanner delete
         # themselves when the scan ends, so asking them afterwards raises RuntimeError.
         self._running = False
