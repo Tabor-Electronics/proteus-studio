@@ -70,7 +70,10 @@ class DiscoverDialog(QDialog):
         row.addWidget(self.connect_btn)
         lay.addLayout(row)
         self._extra = [hint] if hint else []
-        self._thread: QThread | None = None
+        # Track the scan with our own flag and stop event: the QThread and _Scanner delete
+        # themselves when the scan ends, so asking them afterwards raises RuntimeError.
+        self._running = False
+        self._stop = threading.Event()
         self._start()
 
     # -------------------------------------------------------------- scanning
@@ -79,18 +82,19 @@ class DiscoverDialog(QDialog):
         self.bar.setRange(0, 0)
         self.status.setText("Looking for instruments…")
         self.again_btn.setText("Stop")
-        self._thread = QThread()                 # no parent: may outlive the dialog
-        self._scan = _Scanner(self._extra)
-        self._scan.moveToThread(self._thread)
-        self._thread.started.connect(self._scan.run)
-        self._scan.found.connect(self._add)
-        self._scan.progress.connect(self._progress)
-        self._scan.finished.connect(self._done)
-        self._scan.finished.connect(self._thread.quit)
-        thread, scan = self._thread, self._scan
+        thread = QThread()                       # no parent: may outlive the dialog
+        scan = _Scanner(self._extra)
+        self._stop = scan.stop
+        scan.moveToThread(thread)
+        thread.started.connect(scan.run)
+        scan.found.connect(self._add)
+        scan.progress.connect(self._progress)
+        scan.finished.connect(self._done)
+        scan.finished.connect(thread.quit)
         _RUNNING.add(thread)
         thread.finished.connect(lambda: (_RUNNING.discard(thread), scan.deleteLater(), thread.deleteLater()))
-        self._thread.start()
+        self._running = True
+        thread.start()
 
     def _add(self, f: discovery.Found):
         if getattr(self, "_closed", False):
@@ -110,11 +114,12 @@ class DiscoverDialog(QDialog):
         self.status.setText(f"Checked {done:,} of {total:,} addresses · found {self.list.count()}")
 
     def _done(self, n: int):
+        self._running = False
         if getattr(self, "_closed", False):
             return
         self.bar.setRange(0, 1)
         self.bar.setValue(1)
-        stopped = self._scan.stop.is_set()
+        stopped = self._stop.is_set()
         if n == 0 and not stopped:
             self.status.setText("No Proteus found. Check the cable and that the PC and "
                                 "instrument are on the same subnet, or type the IP.")
@@ -123,8 +128,8 @@ class DiscoverDialog(QDialog):
         self.again_btn.setText("Scan again")
 
     def _stop_or_rescan(self):
-        if self._thread is not None and self._thread.isRunning():
-            self._scan.stop.set()
+        if self._running:
+            self._stop.set()
         else:
             self._start()
 
@@ -143,8 +148,7 @@ class DiscoverDialog(QDialog):
 
     def _halt(self):
         """Ask the scan to stop and let it finish in the background (never block the GUI)."""
-        if self._thread is not None and self._thread.isRunning():
-            self._scan.stop.set()
+        self._stop.set()                         # harmless if the scan already ended
         self._closed = True                      # late results from the old scan are ignored
 
 
