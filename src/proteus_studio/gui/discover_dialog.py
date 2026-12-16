@@ -1,6 +1,7 @@
 """'Find on LAN' dialog: scans for Proteus units and lists them as they answer."""
 from __future__ import annotations
 
+import ipaddress
 import threading
 
 from proteus_driver.transport import discovery
@@ -19,6 +20,32 @@ from PySide6.QtWidgets import (
 # Scan threads still winding down after their dialog closed. Keeping a reference here
 # stops Qt destroying a running thread (which aborts the whole app).
 _RUNNING: set[QThread] = set()
+
+#: largest extra subnet we sweep (a /16 is 65,534 addresses, like the link-local sweep)
+MIN_PREFIX = 16
+
+
+def subnet_hosts(text: str) -> list[str]:
+    """Addresses in a subnet typed by the user; [] if the text is empty.
+
+    Accepts "192.168.55.0/24", "192.168.55.66/24" (host bits ignored), "192.168.55"
+    or "192.168.55.*" (both a /24). Raises ValueError for anything else.
+    """
+    s = text.strip()
+    if not s:
+        return []
+    s = s.removesuffix(".*").removesuffix(".")
+    if "/" not in s:
+        if s.count(".") != 2:
+            raise ValueError(f"Not a subnet: {text!r} (try 192.168.55.0/24)")
+        s += ".0/24"
+    try:
+        net = ipaddress.IPv4Network(s, strict=False)
+    except ValueError as e:
+        raise ValueError(f"Not a subnet: {text!r} (try 192.168.55.0/24)") from e
+    if net.prefixlen < MIN_PREFIX:
+        raise ValueError(f"{net} is too large to scan; use /{MIN_PREFIX} or smaller")
+    return [str(h) for h in net.hosts()]
 
 
 class _Scanner(QObject):
@@ -40,7 +67,7 @@ class _Scanner(QObject):
 class DiscoverDialog(QDialog):
     """Returns the chosen host in `self.host` when accepted."""
 
-    def __init__(self, parent=None, hint: str = ""):
+    def __init__(self, parent=None, hint: str = "", subnet: list[str] | None = None):
         super().__init__(parent)
         self.setWindowTitle("Find Proteus on LAN")
         self.resize(460, 320)
@@ -69,8 +96,12 @@ class DiscoverDialog(QDialog):
         row.addWidget(cancel)
         row.addWidget(self.connect_btn)
         lay.addLayout(row)
-        self._extra = [hint] if hint else []
-        self._thread: QThread | None = None
+        # probed before the local sweep: the typed IP, then the chosen extra subnet
+        self._extra = ([hint] if hint else []) + list(subnet or [])
+        # Track the scan with our own flag and stop event: the QThread and _Scanner delete
+        # themselves when the scan ends, so asking them afterwards raises RuntimeError.
+        self._running = False
+        self._stop = threading.Event()
         self._start()
 
     # -------------------------------------------------------------- scanning
@@ -79,18 +110,19 @@ class DiscoverDialog(QDialog):
         self.bar.setRange(0, 0)
         self.status.setText("Looking for instruments…")
         self.again_btn.setText("Stop")
-        self._thread = QThread()                 # no parent: may outlive the dialog
-        self._scan = _Scanner(self._extra)
-        self._scan.moveToThread(self._thread)
-        self._thread.started.connect(self._scan.run)
-        self._scan.found.connect(self._add)
-        self._scan.progress.connect(self._progress)
-        self._scan.finished.connect(self._done)
-        self._scan.finished.connect(self._thread.quit)
-        thread, scan = self._thread, self._scan
+        thread = QThread()                       # no parent: may outlive the dialog
+        scan = _Scanner(self._extra)
+        self._stop = scan.stop
+        scan.moveToThread(thread)
+        thread.started.connect(scan.run)
+        scan.found.connect(self._add)
+        scan.progress.connect(self._progress)
+        scan.finished.connect(self._done)
+        scan.finished.connect(thread.quit)
         _RUNNING.add(thread)
         thread.finished.connect(lambda: (_RUNNING.discard(thread), scan.deleteLater(), thread.deleteLater()))
-        self._thread.start()
+        self._running = True
+        thread.start()
 
     def _add(self, f: discovery.Found):
         if getattr(self, "_closed", False):
@@ -110,11 +142,12 @@ class DiscoverDialog(QDialog):
         self.status.setText(f"Checked {done:,} of {total:,} addresses · found {self.list.count()}")
 
     def _done(self, n: int):
+        self._running = False
         if getattr(self, "_closed", False):
             return
         self.bar.setRange(0, 1)
         self.bar.setValue(1)
-        stopped = self._scan.stop.is_set()
+        stopped = self._stop.is_set()
         if n == 0 and not stopped:
             self.status.setText("No Proteus found. Check the cable and that the PC and "
                                 "instrument are on the same subnet, or type the IP.")
@@ -123,8 +156,8 @@ class DiscoverDialog(QDialog):
         self.again_btn.setText("Scan again")
 
     def _stop_or_rescan(self):
-        if self._thread is not None and self._thread.isRunning():
-            self._scan.stop.set()
+        if self._running:
+            self._stop.set()
         else:
             self._start()
 
@@ -143,8 +176,7 @@ class DiscoverDialog(QDialog):
 
     def _halt(self):
         """Ask the scan to stop and let it finish in the background (never block the GUI)."""
-        if self._thread is not None and self._thread.isRunning():
-            self._scan.stop.set()
+        self._stop.set()                         # harmless if the scan already ended
         self._closed = True                      # late results from the old scan are ignored
 
 
